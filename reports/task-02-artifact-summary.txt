@@ -1,0 +1,124 @@
+=== collected 2026-12-23T23:28:13+08:00 ===
+--- out/dist image-like files ---
+.config	227353
+Image	47860224
+Image.gz	21714756
+Image.lz4	25234649
+Module.symvers	715442
+System.map	7481151
+boot-gz.img	47185920
+boot-img.tar.gz	65558701
+boot-lz4.img	53477376
+boot.img	47865856
+dtb.img	2057321
+dtbo.img	2161232
+gki_certification_tools.tar.gz	14647797
+init_boot.img	2048
+initramfs.img	2864205
+kernel-headers.tar.gz	15608507
+kernel-uapi-headers.tar.gz	1638201
+modules.load	2419
+ramdisk.gz	2864205
+super.img	44732604
+super_unsparsed.img	268435456
+system_dlkm.img	352256
+system_dlkm.modules.blocklist	151
+system_dlkm.modules.load	56
+system_dlkm_staging_archive.tar.gz	60886
+vendor_boot.img	4935680
+vendor_dlkm.img	44261376
+vendor_dlkm.modules.blocklist	1403
+vendor_dlkm.modules.load	13683
+vmlinux	474555312
+--- out/dist xigua names ---
+xigua-22851-kalama-overlay-EVB.dtbo	154793
+xigua-22851-kalama-overlay.dtbo	153877
+--- device/qcom/kalama-kernel/dtbs xigua names ---
+xigua-22851-dtbo.img	1626314
+xigua-22851-kalama-overlay--0x4af279b9edcfc01f.dtbo	153837
+xigua-22851-kalama-overlay-EVB-0x6f57fa7672415b08.dtbo	154753
+xigua-22851-kalama-overlay-EVB-display-audio--0x2b843225113529eb.dtbo	319140
+xigua-22851-kalama-overlay-EVB-mm-mtp-display-camera-audio--0x547fed59a419dafb.dtbo	340534
+xigua-22851-kalama-overlay-display-audio-0x3eefc53c88cdf067.dtbo	318216
+xigua-22851-kalama-overlay-mm-mtp-display-camera-audio--0xeca618a042af622.dtbo	339610
+--- device/qcom/kalama-kernel/dtbs image names ---
+aston-23861-23801-dtbo.img	6397390
+benz-23061-23871-23872-dtbo.img	1019098
+dtb.img	2492114
+dtbo.img	871091
+salami-22811-22862-22861-22864-22863-dtbo.img	3001549
+xigua-22851-dtbo.img	1626314
+xueying-22203-22003-22899-dtbo.img	871091
+--- out/dist dtb names ---
+aston-23801-kalama-overlay-EVB.dtbo	156321
+aston-23801-kalama-overlay-T0.dtbo	155103
+aston-23801-kalama-overlay-v2.dtbo	157877
+aston-23801-kalama-overlay.dtbo	155137
+aston-23861-kalama-overlay-T0.dtbo	138476
+aston-23861-kalama-overlay.dtbo	138480
+benz-23061-crow-overlay-DVT1.dtbo	128781
+benz-23061-crow-overlay.dtbo	128081
+benz-23871-crow-overlay-DVT1.dtbo	113616
+benz-23871-crow-overlay.dtbo	112916
+crow.dtb	333409
+kalama-v2.dtb	430992
+kalama.dtb	430960
+kalamap-v2.dtb	430996
+kalamap.dtb	430964
+salami-22811-kalama-overlay-EVB.dtbo	102613
+salami-22811-kalama-overlay-T0.dtbo	112955
+salami-22811-kalama-overlay.dtbo	113402
+xigua-22851-kalama-overlay-EVB.dtbo	154793
+xigua-22851-kalama-overlay.dtbo	153877
+xueying-22003-kalama-overlay.dtbo	138260
+--- counts ---
+ko_count=439
+dtb_count=5
+dtbo_count=16
+img_count=12
+--- file types ---
+out/dist/Image:           Linux kernel ARM64 boot executable Image, little-endian, 4K pages
+out/dist/vmlinux:         ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), statically linked, BuildID[sha1]=1ce55c77f74119dd2dc513ba2988bda122b79d1a, with debug_info, not stripped
+out/dist/boot.img:        Android bootimg, kernel
+out/dist/dtbo.img:        data
+out/dist/dtb.img:         Device Tree Blob version 17, size=333409, boot CPU=0, string block size=25565, DT structure block size=307788
+out/dist/init_boot.img:   Android bootimg, page size: 2048
+out/dist/vendor_boot.img: data
+out/dist/vendor_dlkm.img: Linux rev 1.0 ext2 filesystem data, UUID=863204ce-ca35-464e-bf9a-fc7c1d11664a, volume name "vendor_dlkm" (extents) (large files) (huge files)
+out/dist/system_dlkm.img: Linux rev 1.0 ext2 filesystem data, UUID=1570ae43-a1a9-47ad-807e-507eee399111, volume name "system_dlkm" (extents) (large files) (huge files)
+out/dist/super.img:       Android sparse image, version: 1.0, Total of 65536 4096-byte output blocks in 12 input chunks.
+--- kernel version strings in vmlinux ---
+Linux version 5.15.180-android13-8-o-gf73647f94c84 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Thu Mar 12 13:46:47 UTC 2026
+--- gki-info ---
+certify_bootimg_extra_args=--prop ARCH:arm64 --prop BRANCH:android13-5.15 --prop KERNEL_RELEASE:5.15.180-android13-8-o-gf73647f94c84
+--- modules.load head/count ---
+out/dist/modules.load: 146 lines
+qcom_wdt_core.ko
+gh_virt_wdt.ko
+qcom_cpu_vendor_hooks.ko
+clk-rpmh.ko
+gcc-crow.ko
+gcc-kalama.ko
+out/dist/vendor_dlkm.modules.load: 292 lines
+kernel/kernel/locking/oplus_locking/oplus_locking_strategy.ko
+kernel/kernel/locking/oplus_locking/oplus_lock_torture.ko
+kernel/kernel/oplus_cpu/sched/task_cpustats/oplus_bsp_task_cpustats.ko
+kernel/kernel/oplus_cpu/sched/task_load/oplus_bsp_task_load.ko
+kernel/kernel/msm_sysstats.ko
+kernel/mm/oplus_mm/uxmem_opt/oplus_bsp_uxmem_opt.ko
+out/dist/system_dlkm.modules.load: 2 lines
+kernel/mm/zsmalloc.ko
+kernel/drivers/block/zram/zram.ko
+--- config hashes ---
+c43f104db55808cf6a9cb39b32b363ff47de69da8c1d12cbb5e483fb59778459  out/dist/.config
+c43f104db55808cf6a9cb39b32b363ff47de69da8c1d12cbb5e483fb59778459  out/msm-kernel/.config
+c43f104db55808cf6a9cb39b32b363ff47de69da8c1d12cbb5e483fb59778459  kernel_platform/out/msm-kernel-kalama-gki/dist/.config
+3b7cfcf27d6afc74bfe195aec42dd9c2b962b08e806987f457ed2c9bd08f57bd  kernel_platform/out/msm-kernel-kalama-gki/gki_kernel/common/.config
+--- source and tools hashes ---
+f9c2010d7d7fab44c309bb821751b28e9ab05953ab011d7aeac703d55a9852dc  logs/manifest-resolved-after-sync.xml
+f8f39d615e8bcb12f76e54310965ee2218a0be985b94555d55e19adc7c4fafe3  .repo/manifests/oneplus_ace2_pro_b.xml
+ef64f5932366e34ab7de7b34150a2be5c674b38d08b170eb051c9210eb09b60e  kernel_platform/msm-kernel/build.config.msm.kalama
+86c10973974fcf5ed995a9bd4a076e613c1c97cedc4caed047890f03a768d8e3  kernel_platform/msm-kernel/build.config.msm.gki
+855baa94dcb2b9b1462da4bf2ca874ef7c43af52c4eb9c786ef975c45bda1279  kernel_platform/common/build.config.gki.aarch64
+473b615f99df7919cadf7f41e40ee04bbca163db56c041be4ba1f2a4916bd904  kernel_platform/msm-kernel/arch/arm64/configs/vendor/kalama_GKI.config
+82d73e3247e6f2f1295b6962fd016d52a9817706aed5ddee3c1cde3b917c5106  kernel_platform/common/arch/arm64/configs/gki_defconfig
