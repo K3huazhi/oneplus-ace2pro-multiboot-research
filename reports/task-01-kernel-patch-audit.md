@@ -1,5 +1,6 @@
 # Task 01：Android-Ultimate-MultiBoot 内核补丁兼容性初步审计
 
+> 研究记录与进度仓库：<https://github.com/K3huazhi/oneplus-ace2pro-multiboot-research>  
 > 设备：OnePlus Ace 2 Pro（PJA110 / `xigua`）  
 > 目标内核：Linux 5.15.180，OnePlusOSS `android_kernel_common_oneplus_sm8550`，分支 `oneplus/sm8550_b_16.0.0_ace_2_pro`  
 > 审计日期：2026-12-23  

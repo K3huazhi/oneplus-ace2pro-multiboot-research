@@ -6,6 +6,8 @@
 
 **状态：** Task 00 可行性桌面研究完成；Task 01 内核补丁静态兼容性审计完成。未进行编译或真机操作。
 
+**仓库：** 公开研究仓库 <https://github.com/K3huazhi/oneplus-ace2pro-multiboot-research> 已建立；初始提交 `1e7bc98c870eeff07148d39db333ac29027f6848` 推送至 `main`。
+
 ### 已完成
 
 1. 完成 [OnePlus Ace 2 Pro 双安卓多系统可行性研究](reports/task-00-feasibility.md)：设备/内核/ROM 生态画像、参考项目证据边界、关键门槛与分阶段路线。
