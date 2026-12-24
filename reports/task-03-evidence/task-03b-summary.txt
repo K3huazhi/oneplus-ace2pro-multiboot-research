@@ -1,0 +1,24 @@
+=== Task03B snapshot 2026-12-24T13:54:37+08:00 ===
+node=Linux K3huazhi 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+config DM_THIN:
+CONFIG_LTO_CLANG=y
+CONFIG_LTO_CLANG_THIN=y
+CONFIG_CFI_CLANG=y
+CONFIG_BLK_DEV_DM=y
+CONFIG_DM_BUFIO=y
+CONFIG_DM_BIO_PRISON=y
+CONFIG_DM_PERSISTENT_DATA=y
+CONFIG_DM_THIN_PROVISIONING=y
+CONFIG_F2FS_FS=y
+out/dist counts:
+ko_count=439
+dtb_count=5
+dtbo_count=16
+img_count=12
+xigua_dtbo:
+2f97dd1110bacec2a3e632e814ab388f5430578bd686f50c95fb00206a7cda4c  /home/builder/ace2pro-task03/device/qcom/kalama-kernel/dtbs/xigua-22851-dtbo.img
+build time lines:
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 15:48.52
+	Maximum resident set size (kbytes): 6809960
+	Exit status: 0
+TASK03B_EXIT_CODE=0

@@ -1,0 +1,12 @@
+diff --git a/arch/arm64/configs/gki_defconfig b/arch/arm64/configs/gki_defconfig
+index 1daee6e8d..61368e07b 100644
+--- a/arch/arm64/configs/gki_defconfig
++++ b/arch/arm64/configs/gki_defconfig
+@@ -331,6 +331,7 @@ CONFIG_BLK_DEV_DM=y
+ CONFIG_DM_CRYPT=y
+ CONFIG_DM_DEFAULT_KEY=y
+ CONFIG_DM_SNAPSHOT=y
++CONFIG_DM_THIN_PROVISIONING=y
+ CONFIG_DM_INIT=y
+ CONFIG_DM_UEVENT=y
+ CONFIG_DM_VERITY=y

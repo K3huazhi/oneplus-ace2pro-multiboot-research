@@ -72,3 +72,27 @@ Task 02 及之后均**未开始**。若继续，先做未修改 5.15.180 内核�
 ### 下一步
 
 Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .config](reports/task-02-baseline.config) 和本次产物，在独立输出中做最小差分实验，并先确认缺失的 `vendorsetup.sh` 来源及 stock 对照；详见 [Task 02 报告第 8～9 节](reports/task-02-kernel-baseline-build.md) 与 [STATUS.md](STATUS.md)。本记录不构成对真机写入或 Task 03 的授权。
+
+## 2026-12-24 — Task 03 离线最小 dm-thin 增量、P2/P16-0002 编译与主机 lab
+
+**状态：** Task 03 离线部分完成。未连接或操作真机，未修改 GPT/userdata，未刷入镜像。**下一步进入真机只读审计，需要用户明确连接设备。**
+
+### 已完成
+
+1. **独立工作区**：保留 `/home/builder/ace2pro-build`（Task02 基线，`Image` SHA-256 仍 `1647eea2…`）不动；从固定源码复制到 `/home/builder/ace2pro-task03`。三个 OnePlus 源码 `HEAD` 未变；构建后有意改动只涉及两份 `gki_defconfig`、两份 `dm-thin.c`、两份 `dm-transaction-manager.c`。
+2. **Task03A（仅启用 dm-thin）**：在 `common`、`msm-kernel` 的 `arch/arm64/configs/gki_defconfig` 各加入 `CONFIG_DM_THIN_PROVISIONING=y`。最终配置确认 `DM_THIN_PROVISIONING=y`、`DM_PERSISTENT_DATA=y`、`DM_BIO_PRISON=y`、`DM_BUFIO=y`、`LTO_CLANG_THIN=y`；`System.map` 确认 `dm_thin_insert_block` 等内建符号；官方入口退出 0。`Image` SHA-256 `5f701b16…`。
+3. **Task03B（P2-0001）**：在 common 与 msm-kernel 的 `dm-thin.c` 给 `thin-pool`、`thin` target 加 `DM_TARGET_PASSES_CRYPTO`，target `.version` 1.22.0→1.24.0。13:37:38–13:53:27 增量构建退出 0（15:48.52，最大 RSS 6,809,960 KiB）；`Image` SHA-256 `95b9aaa8…`。仅验证可编译/链接，**未验证 FBE/inline crypto 运行时**。
+4. **Task03C（P16-0002）**：参考补丁仅适配一处上下文 `unsigned bucket`；应用到两份树的 `dm-thin.c`、`dm-transaction-manager.c`。13:56:15–14:11:10 增量构建退出 0（14:55.45，最大 RSS 6,809,904 KiB）；`dm-thin.o`、`dm-transaction-manager.o` 编译并链接成功；`Image` SHA-256 `ac264a62…`、`vmlinux` SHA-256 `be368741…`。**未做 metadata 耗尽/故障注入**。
+5. **LTO 与中断**：首次 Task03A 误传第三参数 `thin`，脚本只转发 `$1,$2`，实际仍 Full LTO，在约 5.5 分钟主动中止；随后 `export LTO=thin`。Thin LTO 首次运行在 13:06:30 因执行中断停止于设备模块阶段，恢复后退出 0。A 续跑计时 11:18.50（复用部分对象，不是从零计时）；B/C 为 Thin LTO 增量计时。所有 Task03 产物都是 `-dirty` 版本串，不能直接与 Task02 Full LTO 对比大小/性能。
+6. **主机侧 dm-thin + F2FS lab**：在 WSL 主机内核 6.18.33.2（非目标 5.15.180 Image）上，加载主机 `dm_thin_pool`/`f2fs`，用 64 MiB metadata + 512 MiB data 普通文件/loop 建立 pool 与两 thin 卷。两卷各自 F2FS 格式化、挂载、写入独立 marker/128 MiB 随机文件；卸载重挂、`thin_check`、冷重建后校验值一致。pool 从 0/512 用至 284/512；两卷各报可用约 280.9 MB，而池仅余约 228 MiB。**未覆盖目标内核或 inline crypto/FBE**（WSL 内核无 FS_ENCRYPTION_INLINE_CRYPT）。
+7. **证据**： [Task 03 报告](reports/task-03-minimal-dmthin-bringup.md)、[补丁/哈希/日志目录](reports/task-03-evidence/)、[主机 lab 脚本](scripts/task-03-host-dmthin-lab.sh)、[主机 lab 日志](reports/task-03-evidence/task-03-host-dmthin-lab.log)。产物快照（不在仓库）在 `/home/builder/ace2pro-task03-artifacts/03a|03b|03c`。
+
+### 问题与处理
+
+- 官方 `prepare_vendor.sh` 每次打包仍会临时删除两棵树各一份 `drivers/staging/greybus/tools/Android.mk`；每次构建后恢复，最终仅保留有意代码/配置改动。
+- `vendor/oplus/kernel/prebuilt/vendorsetup.sh` 仍缺失、`mktemp` 等 Task02 非致命告警仍在；B/C 日志无 error-like 行，均退出 0。
+- 未启动目标 Image、未做 Full LTO 重编、未做第二次干净重建。
+
+### 下一步（需要真机，先只读）
+
+下一步需要用户连接真机并明确同意，执行只读审计：当前固件/槽位/Bootloader 官方解锁资格、真实 GPT 布局（不写入）、stock 启动镜像/模块清单/哈希与恢复路径。在此之前不刷写任何 Task03 镜像，也不将编译或主机 lab 结果表述为真机可启动。

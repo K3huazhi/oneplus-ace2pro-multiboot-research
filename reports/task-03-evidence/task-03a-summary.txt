@@ -1,0 +1,45 @@
+=== Task03A snapshot 2026-12-24T13:37:29+08:00 ===
+node=Linux K3huazhi 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+config DM_THIN:
+CONFIG_LTO_CLANG=y
+CONFIG_LTO_CLANG_THIN=y
+CONFIG_CFI_CLANG=y
+CONFIG_BLK_DEV_DM=y
+CONFIG_DM_BUFIO=y
+CONFIG_DM_BIO_PRISON=y
+CONFIG_DM_PERSISTENT_DATA=y
+CONFIG_DM_THIN_PROVISIONING=y
+CONFIG_F2FS_FS=y
+out/dist counts:
+ko_count=439
+dtb_count=5
+dtbo_count=16
+img_count=12
+xigua_dtbo:
+d214c3ae5f6941028b4fc5bec9956fa7666339a23e47132095efb39679ec5a62  /home/builder/ace2pro-task03/device/qcom/kalama-kernel/dtbs/xigua-22851-dtbo.img
+summary tail:
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 461284
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2098
+	Minor (reclaiming a frame) page faults: 41968016
+	Voluntary context switches: 955864
+	Involuntary context switches: 233433
+	Swaps: 0
+	File system inputs: 12571400
+	File system outputs: 29325304
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
++ rc=0
++ set +x
+=== Task03A build end 2026-12-24T13:36:19+08:00 ===
+TASK03A_EXIT_CODE=0
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/sdd       1007G   55G  902G   6% /
+7.6G	out
+7.5G	kernel_platform/out
