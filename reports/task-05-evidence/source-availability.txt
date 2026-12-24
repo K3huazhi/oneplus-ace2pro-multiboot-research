@@ -1,0 +1,44 @@
+# Task05 source availability audit
+audit_time=2026-12-24T23:11:49+08:00
+source=GitHub REST API public repositories, unauthenticated
+device_running_kernel=5.15.180-android13-8-o-01179-g408877dae2c9
+device_firmware=PJA110_17.0.2.301(CN01)
+
+## android_kernel_common_oneplus_sm8550
+url=https://github.com/OnePlusOSS/android_kernel_common_oneplus_sm8550
+default_branch=oneplus/sm8550_v_15.0.0_oneplus11
+pushed_at=2026-10-30T10:49:04Z
+branch_count=12
+sm8550_branch_count=12
+sm8550_branches=oneplus/sm8550_b_16.0.0_ace_2_pro@f73647f94c84,oneplus/sm8550_b_16.0.0_ace_3@c94c34e874e0,oneplus/sm8550_b_16.0.0_oneplus_open@298ff0fe2773,oneplus/sm8550_b_16.0.0_oneplus_11@5f6c469e916c,oneplus/sm8550_b_16.0.0_oneplus_12r@a4848d9537d0,oneplus/sm8550_t_13.1.0_oneplus11@16229fb02b1c,oneplus/sm8550_u_14.0.0_oneplus11@541995f498cb,oneplus/sm8550_v_15.0.0_ace_2_pro@d338dcf7ece7,oneplus/sm8550_v_15.0.0_ace_3@1ef968e22215,oneplus/sm8550_v_15.0.0_oneplus_open@ac7d87063a79,oneplus/sm8550_v_15.0.0_oneplus11@22b8ad7a37de,oneplus/sm8550_v_15.0.0_oneplus_12r@fceaeb4cf094
+branches_containing_17=[]
+
+## android_kernel_oneplus_sm8550
+url=https://github.com/OnePlusOSS/android_kernel_oneplus_sm8550
+default_branch=oneplus/sm8550_v_15.0.0_oneplus11
+pushed_at=2026-10-30T10:37:01Z
+branch_count=19
+sm8550_branch_count=19
+sm8550_branches=oneplus/sm8550_b_16.0.0_ace_2_pro@30483bd53804,oneplus/sm8550_b_16.0.0_ace_3@15a0e25e0dda,oneplus/sm8550_b_16.0.0_oneplus_open@af83993c92d6,oneplus/sm8550_b_16.0.0_oneplus_11@8b939bbf6d30,oneplus/sm8550_b_16.0.0_oneplus_12r@88adcb9f096f,oneplus_sm8550_t_13.0_oneplus_11@8b837e19ae69,oneplus/sm8550_t_13.1_ace2pro@d3c05778719f,oneplus/sm8550_t_13.1.0_oneplus11@0d8983c498c4,oneplus/sm8550_t_13.2_open@aecefb11745d,oneplus/sm8550_u_14.0_oneplus_open@c87f74901db5,oneplus/sm8550_u_14.0.0_ace3@722776b61d84,oneplus/sm8550_u_14.0.0_oneplus_ace2pro@340bf9bf327b,oneplus/sm8550_u_14.0.0_oneplus11@a25dda58f320,oneplus/sm8550_u_14.0.0_oneplus_12r@ce4627cedf3e,oneplus/sm8550_v_15.0.0_ace_2_pro@fe53a93e64c6,oneplus/sm8550_v_15.0.0_ace_3@ec17acd24bf7,oneplus/sm8550_v_15.0.0_oneplus_open@3832fe4840af,oneplus/sm8550_v_15.0.0_oneplus11@c462ef8ffab7,oneplus/sm8550_v_15.0.0_oneplus_12r@c56c12216abf
+branches_containing_17=[]
+
+## android_kernel_modules_and_devicetree_oneplus_sm8550
+url=https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8550
+default_branch=oneplus/sm8550_v_15.0.0_oneplus11
+pushed_at=2026-10-30T10:37:42Z
+branch_count=19
+sm8550_branch_count=19
+sm8550_branches=oneplus/sm8550_b_16.0.0_ace_2_pro@de57127e1001,oneplus/sm8550_b_16.0.0_ace_3@3825cc10940c,oneplus/sm8550_b_16.0.0_oneplus_open@14c366394fcb,oneplus/sm8550_b_16.0.0_oneplus_11@46a66233a2ce,oneplus/sm8550_b_16.0.0_oneplus_12r@cf0f11f042c5,oneplus_sm8550_t_13.0_oneplus_11@03d673ab5ca7,oneplus/sm8550_t_13.1_ace2pro@9795d9bcbdaa,oneplus/sm8550_t_13.1.0_oneplus11@21da51cc51ee,oneplus/sm8550_t_13.2_open@774a0566a414,oneplus/sm8550_u_14.0_oneplus_open@46cfd06fc4c0,oneplus/sm8550_u_14.0.0_ace3@350f75127183,oneplus/sm8550_u_14.0.0_oneplus_ace2pro@f034653c0869,oneplus/sm8550_u_14.0.0_oneplus11@44161778fb11,oneplus/sm8550_u_14.0.0_oneplus_12r@6ada53700a56,oneplus/sm8550_v_15.0.0_ace_2_pro@82601baff20d,oneplus/sm8550_v_15.0.0_ace_3@4498f99bfdf0,oneplus/sm8550_v_15.0.0_oneplus_open@491dac648f65,oneplus/sm8550_v_15.0.0_oneplus11@0241347436d4,oneplus/sm8550_v_15.0.0_oneplus_12r@b41e72498141
+branches_containing_17=[]
+
+## kernel_manifest
+url=https://github.com/OnePlusOSS/kernel_manifest
+default_branch=oneplus/sm8650
+pushed_at=2026-12-07T09:59:47Z
+sm8550=9429a781afe67f89689269575937bb457ca158d2
+
+## conclusion
+No public Android17/b_17 sm8550 branch was returned by GitHub API at audit_time.
+The running kernel commit suffix 408877dae2c9 was not found in the fixed local OnePlusOSS common git object store.
+A GitHub API lookup for the short SHA returned HTTP 422; this is recorded as inconclusive for full-SHA code search, but no public branch or commit source matching the device was found.
+This does not prove no source exists elsewhere; follow-up should cover official OnePlus release channels.

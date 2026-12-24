@@ -127,3 +127,12 @@ Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .conf
 - **F2FS 缩容**：目标 f736 `fs/f2fs/gc.c:2070 f2fs_resize_fs()` 有 shrink 代码路径；真机 `/system/bin/resize.f2fs` 是 fsck.f2fs symlink，版本 `resize.f2fs 1.16.0 (2023-04-11)`。WSL 自带 1.14 manpage 仍写只支持扩展；已 clone f2fs-tools v1.16.0（commit `06c027abc6153c4a97cba5317844e8dcaaee3cf7`）并装好构建依赖，准备在**普通文件镜像**做离线 shrink 实验（尚未完成）。
 - **布局方向（仅分析）**：A 破坏性重建——若 super 不扩张，可考虑从旧 userdata 起点 `us=4,031,212` 直接分配 pool/roles，无需紧邻 super，但原 userdata/224 GiB 数据将不保留；B 保留数据尾部缩容——缩小 userdata 尾部后新增分区，现有 Android 的 `/data` 不在 thin 池中，不能实现原参考的共享空闲空间，需另行设计。
 - **工作记录**：[reports/task-05-source-and-layout.md](reports/task-05-source-and-layout.md)。未提交任何设备镜像或原始 GPT。
+
+## 2026-12-24 23:12 — Task 05 离线研究完成
+
+- **源码可获取性**：按 GitHub REST API 时间戳 23:11:49 +08:00 复查，OnePlusOSS 三个 sm8550 公开仓库共 12/19/19 个分支，最新仍全部是 `b_16.0.0_*`，无 Android17/`b_17`；manifest sm8550 仍 `9429a781afe6`。没有找到匹配 `g408877dae2c9` 的公开来源。证据 `reports/task-05-evidence/source-availability.txt`。
+- **F2FS 1.16 主机离线缩容实验（不接触手机）**：自建 f2fs-tools v1.16.0（tag commit `06c027abc6153c4a97cba5317844e8dcaaee3cf7`），在 WSL 6.18 主机普通文件+loop、F2FS 1 GiB + 400 MiB random payload 上，分别缩到 768 MiB（缩25%）、704 MiB（缩31.25%）、512 MiB（缩50%，紧，约92% used）：三轮 `resize_exit=0`、`fsck_exit=0`、truncate/重挂后 marker+payload SHA-256 一致。fsck 均有 `Invalid CP CRC offset: 0` / `fixing SIT types` 告警，非零告警清零；未验证真实 `/data`、FBE/inlinecrypt、掉电/高碎片。脚本：`scripts/task-05-f2fs-shrink-lab.sh`，日志与 provenance 在 `reports/task-05-evidence/f2fs-*`。
+- **真实 GPT 容量算术**：新增只读脚本 `scripts/task-05-layout-calc.py`（不生成 GPT、不写机），输出 `reports/task-05-evidence/layout-scenarios.txt`。
+  - 方向 A 破坏性重建：super 不扩张时从旧 userdata 起点 `us=4,031,212` 排 roles；440 GiB pool +1 GiB thin_meta +64 MiB metadata2 +1 GiB reserve（external backup=0）共442.0625 GiB，在456.9307 GiB旧 userdata内可放，余14.8682 GiB；加8 GiB示例 backup 后余6.8682 GiB。需清空约224 GiB现有数据/当前 Android17；super 15 GiB是否足够双系统未知；8 GiB示例不是全量备份。
+  - 方向 B 保留现有数据尾部缩容：保留300/320/384/400/440 GiB userdata 时，扣除1 GiB thin_meta+64 MiB metadata2+1 GiB reserve后最大 pool 分别154.8672/134.8672/70.8672/54.8672/14.8672 GiB（无本地backup；保留320 GiB时已用约69.88%）。保留当前 stock `/data` 时它不在 thin 池中，非参考共享空闲空间模型，需改架构/安装器；不能保留现有数据又照搬440 GiB pool。
+- **结论**：Task05离线部分完成，但无可部署方案；继续暂停真机写入。证据校验将在 `reports/task-05-evidence/SHA256SUMS`。下一步需用户选择等待官方源码、备份后研究破坏性实验路线、或转向不改内核的替代；任何写机另行明确授权。

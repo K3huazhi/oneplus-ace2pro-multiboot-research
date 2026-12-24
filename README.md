@@ -2,7 +2,7 @@
 
 面向 **OnePlus Ace 2 Pro（PJA110 / `xigua`，SM8550）** 的公开研究记录：评估将 [Android-Ultimate-MultiBoot](https://github.com/Blue-ISE/Android-Ultimate-MultiBoot) 的 dm-thin 双安卓方案迁移到本机 Linux 5.15.180 内核的可行性、补丁兼容性、移植步骤和验证结果。
 
-> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。**Task 05（匹配源码排查 + 真实 GPT 布局改造研究）进行中：见 [Task 05 工作记录](reports/task-05-source-and-layout.md)。**
+> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。**Task 05 离线研究已完成：公开 OnePlusOSS 仍无 Android17 匹配源码；破坏性重建与保留数据的尾部缩容均只有离线算术/主机实验，不足以部署。见 [Task 05 报告](reports/task-05-source-and-layout.md)。**
 
 ## 当前结论
 
@@ -20,6 +20,11 @@
   1. 设备实际为 Android 17（`PJA110_17.0.2.301(CN01)`），内核 `5.15.180-android13-8-o-01179-g408877dae2c9` / Full LTO；公开 OnePlusOSS 分支最新为 `b_16.0.0`（`f73647f94c84`），未见 Android 17 分支。运行内核也没有启用 `CONFIG_DM_THIN_PROVISIONING`，其余 FBE/inline crypto/F2FS 关键配置已启用。
   2. Bootloader 实际处于 **orange（解锁）**：`/proc/bootconfig` 给出 `androidboot.verifiedbootstate="orange"`；`getprop` 的 `green` / `flash.locked=1` 与低层 bootconfig 矛盾，且 root 环境含完整性伪装模块，不能据此认定未解锁。本次未重启到 fastboot。
   3. GPT（`/dev/block/sda`，4096-byte LBA）共 14 个分区、从 LBA 6 到 123812858 **无空闲空间**；`super` 之后是 vbmeta/metadata/rawdump/splash_odm 等 7 个分区，`userdata`（LBA 4031212–123812858，约 456.93 GiB，已用约 224 GiB）不是紧邻 super。参考 `storage/thin_a_layout.py` 的 `se+1==us` 条件直接失败，且其布局声明需要重建数据。
+- **Task 05 匹配源码与布局结论**（见 [Task 05 报告](reports/task-05-source-and-layout.md)）：
+  - 2026-12-24 23:11 +08:00 复查 OnePlusOSS 三个 sm8550 仓库公开分支仍为 12/19/19 个、最新均为 `b_16.0.0_*`，没有 Android17/`b_17` 分支；`kernel_manifest` sm8550 仍 `9429a781afe6`。公开来源中仍未找到实际内核 `g408877dae2c9` 的匹配源码。
+  - 参考布局硬编码 `se+1==us and ue==last`；真实 GPT 差值 90,340 LBA，且工具声明 `requires_data_recreation=True`；参考 README/PORTING 明确“不能直接刷机”“无损迁移/完整安装流程未覆盖”，OnePlus 目录是待贡献。
+  - **保留现有数据尾部缩容**只在 WSL 普通文件/loop 验证了 f2fs-tools v1.16.0：1 GiB（400 MiB随机数据）缩到 768/704/512 MiB 均 `resize_exit=0`、`fsck_exit=0`、重挂后 SHA-256 一致；fsck 有告警，非真机验证。真实 GPT 算术：保留 320 GiB userdata 时最大 pool 约 **134.8672 GiB**，保留 384 GiB 时仅 70.8672 GiB；不能保留现有数据又照搬参考 440 GiB pool，且 stock A 不在共享池，需新架构。
+  - **破坏性重建**：若 super 不扩张，可改从旧 userdata 起点排 roles；440 GiB pool +1 GiB thin_meta+64 MiB metadata2+1 GiB reserve（+可选8 GiB backup示例）数值上能放入456.93 GiB范围，但会清空现有约224 GiB数据，且 super 15 GiB是否足够双系统未知。
 - **仍需真机/运行验证**：目标新 Image 未启动；P2 的硬件 inline crypto、wrapped-key、FBE 未验证（WSL 主机内核没有对应能力）；P16-0002 未做 metadata 耗尽/故障注入；P16-0005 及 0006～0008 未实施。真机启动、签名/AVB、stock 模块完整性和容量保护验收均未验证。**当前设备的 `init_boot_a` 含约 2.86 MB ramdisk，而 Task02/03 打包的 `init_boot.img` 仅 2,048 bytes；不得用现有构建覆盖真机启动链。**
 
 ## 文档导航
@@ -29,6 +34,7 @@
 | [研究进度日志](PROGRESS.md) | 按时间追加的阶段完成记录、证据和未完成任务 |
 | [当前状态](STATUS.md) | 阶段状态、下一步入口与验证缺口 |
 | [Task 04：真机只读审计](reports/task-04-device-readonly-audit.md) | 实机 Android17/内核/root 状态、真实 GPT、active slot 启动链哈希、与 Task02/03 的基线差异与暂停写入结论 |
+| [Task 05：匹配源码排查与真实 GPT 布局改造](reports/task-05-source-and-layout.md) | OnePlusOSS 分支复查、参考布局约束、真实 GPT 容量算术、F2FS 1.16 主机离线缩容实验、两种方向及限制 |
 | [Task 03：dm-thin 最小增量与主机 lab](reports/task-03-minimal-dmthin-bringup.md) | 启用 dm-thin、P2/P16-0002 适配与三次退出 0 构建、产物哈希、主机侧 dm-thin+F2FS 实验及未验证边界 |
 | [Task 02：内核基线构建](reports/task-02-kernel-baseline-build.md) | 固定源码/工具链、实际构建命令、配置链、产物清单与 SHA-256、警告及未解决问题 |
 | [Task 01：内核补丁静态审计](reports/task-01-kernel-patch-audit.md) | 全部 11 个补丁清单、功能摘要、A/B/C/D 分类、源码差异、风险与下一阶段建议 |
@@ -36,7 +42,8 @@
 
 Task 02 的原始证据：[解析后的 manifest](reports/task-02-resolved-manifest.xml)、[基线 .config](reports/task-02-baseline.config)、[产物校验清单](reports/task-02-artifacts.sha256)、[构建日志（gzip）](reports/task-02-build.log.gz)。  
 Task 03 的原始证据：[补丁与构建证据目录](reports/task-03-evidence/)、[主机 lab 记录](reports/task-03-evidence/task-03-host-dmthin-lab.log)。  
-Task 04 的脱敏证据：[真机属性与内核摘要](reports/task-04-evidence/device-identity.txt)、[真实 GPT 分区表](reports/task-04-evidence/sda-gpt-summary.txt)、[实际 GKI 配置](reports/task-04-evidence/device-gki-config.gz)、[active slot 启动链哈希](reports/task-04-evidence/boot-chain-active-slot.txt)。
+Task 04 的脱敏证据：[真机属性与内核摘要](reports/task-04-evidence/device-identity.txt)、[真实 GPT 分区表](reports/task-04-evidence/sda-gpt-summary.txt)、[实际 GKI 配置](reports/task-04-evidence/device-gki-config.gz)、[active slot 启动链哈希](reports/task-04-evidence/boot-chain-active-slot.txt)。  
+Task 05 的证据：[源码可获取性](reports/task-05-evidence/source-availability.txt)、[布局容量算术](reports/task-05-evidence/layout-scenarios.txt)、[F2FS 1.16 缩容实验记录](reports/task-05-evidence/f2fs-tools-1.16-provenance.txt)、[证据校验](reports/task-05-evidence/SHA256SUMS)。
 
 ## 固定源码基线
 

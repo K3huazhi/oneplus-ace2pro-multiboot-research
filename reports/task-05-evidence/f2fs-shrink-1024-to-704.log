@@ -1,0 +1,90 @@
+﻿=== F2FS shrink lab start 2026-12-24T23:11:05+08:00 ===
+Linux K3huazhi 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+initial_mib=1024 target_mib=704 data_mib=400 image=/home/builder/f2fs-shrink-lab-1024-to-704/f2fs.img loop=/dev/loop0
+--- versions ---
+mkfs.f2fs 1.16.0 (2023-04-11)
+resize.f2fs 1.16.0 (2023-04-11)
+--- mkfs 1.16 ---
+Info: format version with
+  "Linux version 6.18.33.2-microsoft-standard-WSL2 (root@f1bbfb02316b) (gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.41) #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026"
+Info: [/dev/loop0] Discarding device
+Info: This device doesn't support BLKSECDISCARD
+Info: Discarded 1024 MB
+Info: Overprovision ratio = 5.370%
+Info: Overprovision segments = 27 (GC reserved = 25)
+Info: format successful
+--- mount and write baseline data ---
+marker:
+f2fs-shrink-lab-marker-2026-12-24
+8349329f12507205848a6d4f9ba2ca3f8949b7062a7f1702494c3ef64c5fdb70  /home/builder/f2fs-shrink-lab-1024-to-704/mnt/marker.txt
+4e0d4e127a426b348145acd6237bf41d6a3713d6b54ab29ca90c130f8ab04557  /home/builder/f2fs-shrink-lab-1024-to-704/mnt/payload.bin
+Filesystem     Type  1B-blocks      Used Available Use% Mounted on
+/dev/loop0     f2fs 1071644672 495357952 576286720  47% /home/builder/f2fs-shrink-lab-1024-to-704/mnt
+--- offline shrink resize.f2fs -s -t ---
+resize_exit=0
+    to "Linux version 6.18.33.2-microsoft-standard-WSL2 (root@f1bbfb02316b) (gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.41) #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026"
+Info: superblock features = 0 : 
+Info: superblock encrypt level = 0, salt = 00000000000000000000000000000000
+Info: Segments per section = 1
+Info: Sections per zone = 1
+Info: total FS sectors = 2097152 (1024 MB)
+Info: CKPT version = 100da12e
+Info: Duplicate valid checkpoint to mirror position 1024 -> 512
+Info: Write valid nat_bits in checkpoint
+[FIX] (move_one_curseg_info:2921)  --> Move curseg[0] 3 -> 155 after 2c000
+
+[FIX] (move_one_curseg_info:2921)  --> Move curseg[1] cc -> 154 after 2c000
+
+[FIX] (move_one_curseg_info:2921)  --> Move curseg[2] 7c -> 153 after 2c000
+
+[FIX] (move_one_curseg_info:2921)  --> Move curseg[3] 0 -> 152 after 2c000
+
+[FIX] (move_one_curseg_info:2921)  --> Move curseg[4] 1 -> 151 after 2c000
+
+[FIX] (move_one_curseg_info:2921)  --> Move curseg[5] 2 -> 150 after 2c000
+
+Info: Write valid nat_bits in checkpoint
+Try to do defragement: Done
+[update_superblock: 765] Info: Done to update superblock
+[rebuild_checkpoint: 486] Info: Overprovision ratio = 6.790%
+[rebuild_checkpoint: 487] Info: Overprovision segments = 23 (GC reserved = 21)
+Info: Write valid nat_bits in checkpoint
+[rebuild_checkpoint: 603] Info: Done to rebuild checkpoint blocks
+
+Done: 0.511472 secs
+--- detach loop, shrink backing file to target, reattach ---
+new_loop=/dev/loop0 size_sectors=1441792
+--- fsck on shrunk image ---
+fsck_exit=0
+    to "Linux version 6.18.33.2-microsoft-standard-WSL2 (root@f1bbfb02316b) (gcc (GCC) 13.2.0, GNU ld (GNU Binutils) 2.41) #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026"
+Info: superblock features = 0 : 
+Info: superblock encrypt level = 0, salt = 00000000000000000000000000000000
+Info: Segments per section = 1
+Info: Sections per zone = 1
+Info: total FS sectors = 1441792 (704 MB)
+	Invalid CP CRC offset: 0
+Info: CKPT version = 100da12f
+Info: Checked valid nat_bits in checkpoint
+Info: checkpoint state = 181 :  trimmed nat_bits unmount
+
+[FSCK] Max image size: 424 MB, Free space: 280 MB
+[FSCK] Unreachable nat entries                        [Ok..] [0x0]
+[FSCK] SIT valid block bitmap checking                [Ok..]
+[FSCK] Hard link checking for regular file            [Ok..] [0x0]
+[FSCK] valid_block_count matching with CP             [Ok..] [0x19069]
+[FSCK] valid_node_count matching with CP (de lookup)  [Ok..] [0x68]
+[FSCK] valid_node_count matching with CP (nat lookup) [Ok..] [0x68]
+[FSCK] valid_inode_count matched with CP              [Ok..] [0x3]
+[FSCK] free segment_count matched with CP             [Ok..] [0x84]
+[FSCK] next block offset is free                      [Ok..]
+[FSCK] fixing SIT types
+[FSCK] other corrupted bugs                           [Ok..]
+
+Done: 0.292155 secs
+--- mount shrunk image and verify ---
+f2fs-shrink-lab-marker-2026-12-24
+8349329f12507205848a6d4f9ba2ca3f8949b7062a7f1702494c3ef64c5fdb70  /home/builder/f2fs-shrink-lab-1024-to-704/mnt/marker.txt
+4e0d4e127a426b348145acd6237bf41d6a3713d6b54ab29ca90c130f8ab04557  /home/builder/f2fs-shrink-lab-1024-to-704/mnt/payload.bin
+Filesystem     Type 1B-blocks      Used Available Use% Mounted on
+/dev/loop0     f2fs 736100352 486969344 249131008  67% /home/builder/f2fs-shrink-lab-1024-to-704/mnt
+=== F2FS shrink lab passed ===

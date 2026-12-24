@@ -1,9 +1,9 @@
 # 当前研究状态
 
-> 更新时间：2026-12-24 晚间（Asia/Shanghai）  
-> 当前阶段：**Task 04 真机只读审计已完成；Task 05（匹配源码排查 + 真实 GPT 布局改造研究）进行中；暂停真机写入，不刷入 Task 02/03 产物。**  
-> 当前阻塞：实际设备为 Android 17 内核 `g408877dae2c9`，现有公开基线和 Task03 产物在 Android 16 分支 `f736…`；真实 GPT 不满足参考布局前提。  
-> 边界：没有解锁、刷机、清数据、重启到 fastboot 或修改设备分区/文件；目标新镜像从未启动；FBE/inline crypto 运行时仍未验证。
+> 更新时间：2026-12-24 23:12（Asia/Shanghai）  
+> 当前阶段：**Task 04 真机只读审计、Task 05 匹配源码排查与布局改造离线研究均已完成；暂停真机写入，不刷入 Task 02/03 产物。**  
+> 当前阻塞：实际设备为 Android 17 内核 `g408877dae2c9`，公开 OnePlusOSS 最新仍为 Android 16 `f736…`；真实 GPT 不满足参考布局前提；保留现有数据时最多约 135 GiB pool（保留 320 GiB userdata），无法照搬参考 440 GiB pool。  
+> 边界：没有解锁、刷机、清数据、重启到 fastboot 或修改设备分区/文件；F2FS 缩容只在 WSL 普通文件/loop 验证；目标新镜像从未启动；FBE/inline crypto 运行时仍未验证。
 
 ## 阶段状态
 
@@ -14,10 +14,10 @@
 | Task 02：未修改源码基线构建 | 已完成 | [基线构建报告](reports/task-02-kernel-baseline-build.md) | Full LTO 官方入口退出 0；基线未启用 dm-thin |
 | Task 03：dm-thin 启用、P2/P16-0002 适配与主机 lab | 已完成（离线） | [Task 03 报告](reports/task-03-minimal-dmthin-bringup.md)；[补丁与构建证据](reports/task-03-evidence/) | A/B/C 三次 Thin LTO 构建退出 0；主机 dm-thin+F2FS lab 通过；**不可直接用于当前真机** |
 | **Task 04：真机只读审计** | **已完成** | [Task 04 审计报告](reports/task-04-device-readonly-audit.md)；[脱敏证据](reports/task-04-evidence/) | Bootloader 实际 orange/已解锁；内核/固件与基线不匹配；GPT 无空闲且 super/userdata 不相邻；**暂停写入** |
-| **Task 05：源码排查与真实 GPT 布局改造** | **进行中（离线）** | [工作记录](reports/task-05-source-and-layout.md) | 公开 OnePlusOSS GitHub 暂未见 Android17 分支；正在验证 f2fs-tools 1.16 离线 shrink，并分析破坏性重建 vs 保留数据尾部缩容两方向；不写机 |
-| 匹配 Android17 内核源码重建 | **阻塞/待 Task05 查证** | 无 | 需取得实际 `g408877dae2c9` 对应源码或确认 OnePlus 更新公开分支 |
+| **Task 05：源码排查与真实 GPT 布局改造** | **已完成（离线）** | [Task 05 报告](reports/task-05-source-and-layout.md)；[证据与算术](reports/task-05-evidence/) | 公开 OnePlusOSS 仍无 Android17 分支；精确复核参考布局限制；F2FS-tools 1.16 主机离线缩容 1 GiB→768/704/512 MiB 均 rc0/哈希一致；破坏性重建可数值容纳 440 GiB pool，保留现有数据尾部缩容最多约 135 GiB pool；**均不可直接部署** |
+| 匹配 Android17 内核源码重建 | **阻塞/待官方源码** | 无 | Task05 再查 OnePlusOSS 仍无 `b_17`；需取得实际 `g408877dae2c9` 对应源码或官方更新分支/渠道 |
 | Full LTO 里程碑重建（仅当匹配源可用） | 未开始 | 无 | 当前 Task03 仅 Thin LTO；设备实际 Full LTO |
-| 基于真实 GPT 的 thin 布局重新设计 | 未开始（仅识别问题） | 无 | 参考工具 `se+1==us` 条件失败；userdata 有约 224 GiB 真实数据，metadata 独立且 80% 使用 |
+| 基于真实 GPT 的 thin 布局重新设计 | 仅完成离线算术/主机 shrink 可行性 | [layout-scenarios.txt](reports/task-05-evidence/layout-scenarios.txt)；[f2fs shrink lab](reports/task-05-evidence/f2fs-tools-1.16-provenance.txt) | 仍无安装器/profile/GPT 写入实现，不能部署；方向 A 需清空现有 224 GiB 数据；方向 B 需新架构且非共享池 |
 | P16-0005 / P16-0006～0008 | 未开始/不启用 | 无 | 基线不匹配问题不解决前，继续增加补丁不能推进真机可用性 |
 | 真机刷入 / 双系统原型 | **未授权、暂停** | 无 | 不刷 Task02/03 的 boot/init_boot/vendor_boot/DTBO/vbmeta/super/vendor_dlkm |
 
@@ -100,6 +100,14 @@ CONFIG_MODVERSIONS=y
 - SHA-256（只读）：`boot_a 8fae1260…`、`init_boot_a 00cc071b…`、`vendor_boot_a f72d30c9…`、`dtbo_a 2b61be62…`、`vbmeta_a f1838601…`、`vbmeta_system_a a3d8f134…`、`vbmeta_vendor_a 783cb955…`；完整值见 [boot-chain-active-slot.txt](reports/task-04-evidence/boot-chain-active-slot.txt)。
 - 头信息：`boot_a` ANDROID! v4，`kernel_size=54,123,008`，`ramdisk_size=0`；`init_boot_a` ANDROID! v4，`ramdisk_size=2,863,730`（约 2.86 MB）；`vendor_boot_a` VNDRBOOT；`dtbo_a` DT table magic。
 - 对比：Task03C Image 42,269,184 bytes；Task02/03 的 `init_boot.img` 只有 2,048 bytes。**现有打包产物与真机启动链明显不同，不可当可刷镜像。**
+
+## Task 05 离线结果
+
+- **源码**：2026-12-24 23:11:49 +08:00 再次查询 OnePlusOSS 三个 sm8550 公开仓库：分支数 12/19/19，最新均 `b_16.0.0_*`，无 Android17/b_17；`kernel_manifest` `oneplus/sm8550` 仍 `9429a781afe6`。未见匹配 `g408877dae2c9` 的公开来源。证据：[source-availability.txt](reports/task-05-evidence/source-availability.txt)。
+- **参考布局**：`storage/thin_a_layout.py` 要求 `se+1==us and ue==last`，本机 `se+1=3,940,872`、`us=4,031,212` → 被拒；返回 `deployable=False, requires_data_recreation=True`。参考 README/PORTING 明确“不能直接刷机”、无损迁移/完整安装流程未覆盖、OnePlus 待贡献。真实 GPT 有 18 个空 entry 够用；阻塞是空间/流程。
+- **方向 A（破坏性重建）**：若 super 不扩张，可直接从旧 userdata 起点分配 roles，无需与 super 相邻。示例 440 GiB pool +1 GiB thin_meta+64 MiB metadata2+1 GiB reserve =442.0625 GiB，在456.9307 GiB旧 userdata内可放，余14.8682 GiB；加8 GiB示例 backup 后余6.8682 GiB。**需清空/重建约224 GiB现有数据；super 15 GiB是否足够双系统未知；8 GiB不是现有数据备份。**
+- **方向 B（保留数据尾部缩容）**：主机上用自建 f2fs-tools v1.16.0（commit `06c027ab…`）对 1 GiB 普通文件+loop 的 F2FS（400 MiB随机payload）做 `resize.f2fs -s -t`：缩到768/704/512 MiB 三轮 `resize_exit=0`、`fsck_exit=0`、重挂后 marker+payload SHA-256 一致（512 MiB约92% used，仅边界观察）。fsck 有 `Invalid CP CRC offset: 0` / `fixing SIT types` 告警，非零告警清零。真机未运行 resize/fsck；测试未覆盖实际224 GiB、FBE/inlinecrypt、掉电/碎片等。
+- **保留数据容量上限**：保留userdata 320 GiB（已用约223.63 GiB→约69.88%）时，经1 MiB对齐+1 GiB thin_meta+64 MiB metadata2+1 GiB reserve后，最大 pool **134.8672 GiB**（无本地backup）；保留384 GiB仅70.8672 GiB；不能同时保留现有数据并照搬440 GiB pool。且保留的stock `/data` 不在thin池，非参考共享空闲空间模型，需新架构/安装器设计。
 
 ## 下一步（建议）
 

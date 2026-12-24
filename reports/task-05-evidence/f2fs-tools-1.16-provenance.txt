@@ -1,0 +1,46 @@
+# Task 05 host F2FS shrink lab: tool provenance and environment
+
+Date: 2026-12-24 (Asia/Shanghai)
+Host: WSL2 Ubuntu 22.04, kernel 6.18.33.2-microsoft-standard-WSL2, x86_64
+Phone connection: present, but NOT used by this lab. All test images are regular
+files under /home/builder/f2fs-shrink-lab-* attached to loop devices; no device
+partition or device file was read or written by the lab.
+
+Tool source:
+  repository: https://git.kernel.org/pub/scm/linux/kernel/git/jaegeuk/f2fs-tools.git
+  tag: v1.16.0
+  commit: 06c027abc6153c4a97cba5317844e8dcaaee3cf7
+  local path: /home/builder/f2fs-tools-1.16.0
+  build: ./autogen.sh && ./configure --prefix=.../_install && make -j4 && make install
+  built binary version: resize.f2fs 1.16.0 (2023-04-11), mkfs.f2fs 1.16.0 (2023-04-11)
+  build dependencies installed in WSL: autoconf automake libtool pkg-config uuid-dev
+    libselinux1-dev libblkid-dev liblz4-dev (and their dependencies)
+  Script used in this repo: scripts/task-05-f2fs-shrink-lab.sh
+
+Device-side read-only observation that motivated this lab:
+  /system/bin/fsck.f2fs (370,904 bytes)
+  /system/bin/resize.f2fs -> fsck.f2fs
+  resize.f2fs -V -> "resize.f2fs 1.16.0 (2023-04-11)"
+  only ls and -V were executed; no resize/fsck was run on the phone.
+
+Test recipe (three runs, fresh random payload each run):
+  initial regular-file/loop size: 1 GiB
+  mkfs.f2fs -f -l F2FSSHRINK (f2fs-tools 1.16 built above)
+  mount, write marker.txt and 400 MiB payload.bin from /dev/urandom, sync, sha256sum, unmount
+  resize.f2fs -s -t <target 512B sectors>
+  detach loop, truncate backing file to target, reattach
+  fsck.f2fs -f (exit status recorded), mount again, compare marker/payload SHA-256
+  results:
+    1 GiB -> 768 MiB: resize_exit=0, fsck_exit=0, SHA-256 before==after, mount succeeds
+    1 GiB -> 704 MiB: resize_exit=0, fsck_exit=0, SHA-256 before==after, mount succeeds
+    1 GiB -> 512 MiB (tight; ~92% used after shrink): resize_exit=0, fsck_exit=0, SHA-256 before==after, mount succeeds
+  Each fsck transcript included "Invalid CP CRC offset: 0" and "[FSCK] fixing SIT types";
+  rc was 0 and all named integrity checks were [Ok] in the captured logs. Treat these
+  as warnings to investigate, not as a clean zero-warning result.
+
+Not tested:
+  - phone kernel or phone /data
+  - power loss/interrupted resize, highly fragmented or nearly-full real filesystem
+  - FBE/wrapped-key metadata encryption or inline crypto during resize
+  - GPT shrink/update, actual repartitioning, booting with a new layout
+  - independent reproducibility on another host or target kernel
