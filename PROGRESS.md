@@ -118,3 +118,12 @@ Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .conf
 - **暂停写入**：不刷 Task02/03 的 boot/init_boot/vendor_boot/DTBO/vbmeta/super/vendor_dlkm；这不是已证实的硬件不兼容结论，而是源码/启动链/布局不匹配且无恢复演练，风险不可接受。
 - 首选：等待/取得与 `PJA110_17.0.2.301`、内核 `g408877dae2c9` 匹配的 OnePlus 公开源码，按默认 Full LTO 重编并对照 KMI/模块/DTB；同时离线基于真实 GPT 重新设计 thin 布局（例如 userdata 尾部缩容方案），不依赖原 `se+1==us` 工具。若降级 Android16，需完整备份、可恢复固件与用户明确授权。DSU/GSI/多用户等非侵入替代也应作为独立性价比选项评估。
 - 证据：[Task 04 审计报告](reports/task-04-device-readonly-audit.md)、[脱敏证据目录](reports/task-04-evidence/)。原始 GPT/启动镜像只读 dump 仅保存在本机 Windows 临时目录，未提交。
+
+## 2026-12-24 23:06 — Task 05 进展快照（进行中）
+
+- **目标**：排查与真机 Android17/`g408877dae2c9` 匹配的公开内核源码，并研究真实 GPT 下的布局改造。仍只离线分析/本机实验，不写手机。
+- **源码排查**：GitHub API 复查 OnePlusOSS 三个 sm8550 repo 公开分支（common 12、device 19、modules 19），最新均为 `b_16.0.0_*`；仍无 `b_17`/Android17 分支；`kernel_manifest` `oneplus/sm8550` 仍 `9429a781afe6`。本地固定树无 `408877dae2c9`。
+- **参考布局**：精确复读 `storage/thin_a_layout.py::propose()`：要求 `se+1==us and ue==last`，返回 `deployable=False`、`requires_data_recreation=True`；参考 README/PORTING 明确“不能直接刷机”、无损迁移/完整安装流程未覆盖、OnePlus 为待贡献目录。
+- **F2FS 缩容**：目标 f736 `fs/f2fs/gc.c:2070 f2fs_resize_fs()` 有 shrink 代码路径；真机 `/system/bin/resize.f2fs` 是 fsck.f2fs symlink，版本 `resize.f2fs 1.16.0 (2023-04-11)`。WSL 自带 1.14 manpage 仍写只支持扩展；已 clone f2fs-tools v1.16.0（commit `06c027abc6153c4a97cba5317844e8dcaaee3cf7`）并装好构建依赖，准备在**普通文件镜像**做离线 shrink 实验（尚未完成）。
+- **布局方向（仅分析）**：A 破坏性重建——若 super 不扩张，可考虑从旧 userdata 起点 `us=4,031,212` 直接分配 pool/roles，无需紧邻 super，但原 userdata/224 GiB 数据将不保留；B 保留数据尾部缩容——缩小 userdata 尾部后新增分区，现有 Android 的 `/data` 不在 thin 池中，不能实现原参考的共享空闲空间，需另行设计。
+- **工作记录**：[reports/task-05-source-and-layout.md](reports/task-05-source-and-layout.md)。未提交任何设备镜像或原始 GPT。

@@ -1,7 +1,7 @@
 # 当前研究状态
 
 > 更新时间：2026-12-24 晚间（Asia/Shanghai）  
-> 当前阶段：**Task 04 真机只读审计已完成；暂停真机写入，不刷入 Task 02/03 产物。**  
+> 当前阶段：**Task 04 真机只读审计已完成；Task 05（匹配源码排查 + 真实 GPT 布局改造研究）进行中；暂停真机写入，不刷入 Task 02/03 产物。**  
 > 当前阻塞：实际设备为 Android 17 内核 `g408877dae2c9`，现有公开基线和 Task03 产物在 Android 16 分支 `f736…`；真实 GPT 不满足参考布局前提。  
 > 边界：没有解锁、刷机、清数据、重启到 fastboot 或修改设备分区/文件；目标新镜像从未启动；FBE/inline crypto 运行时仍未验证。
 
@@ -14,7 +14,8 @@
 | Task 02：未修改源码基线构建 | 已完成 | [基线构建报告](reports/task-02-kernel-baseline-build.md) | Full LTO 官方入口退出 0；基线未启用 dm-thin |
 | Task 03：dm-thin 启用、P2/P16-0002 适配与主机 lab | 已完成（离线） | [Task 03 报告](reports/task-03-minimal-dmthin-bringup.md)；[补丁与构建证据](reports/task-03-evidence/) | A/B/C 三次 Thin LTO 构建退出 0；主机 dm-thin+F2FS lab 通过；**不可直接用于当前真机** |
 | **Task 04：真机只读审计** | **已完成** | [Task 04 审计报告](reports/task-04-device-readonly-audit.md)；[脱敏证据](reports/task-04-evidence/) | Bootloader 实际 orange/已解锁；内核/固件与基线不匹配；GPT 无空闲且 super/userdata 不相邻；**暂停写入** |
-| 匹配 Android17 内核源码重建 | **阻塞/未开始** | 无 | 需取得实际 `g408877dae2c9` 对应源码或确认 OnePlus 更新公开分支 |
+| **Task 05：源码排查与真实 GPT 布局改造** | **进行中（离线）** | [工作记录](reports/task-05-source-and-layout.md) | 公开 OnePlusOSS GitHub 暂未见 Android17 分支；正在验证 f2fs-tools 1.16 离线 shrink，并分析破坏性重建 vs 保留数据尾部缩容两方向；不写机 |
+| 匹配 Android17 内核源码重建 | **阻塞/待 Task05 查证** | 无 | 需取得实际 `g408877dae2c9` 对应源码或确认 OnePlus 更新公开分支 |
 | Full LTO 里程碑重建（仅当匹配源可用） | 未开始 | 无 | 当前 Task03 仅 Thin LTO；设备实际 Full LTO |
 | 基于真实 GPT 的 thin 布局重新设计 | 未开始（仅识别问题） | 无 | 参考工具 `se+1==us` 条件失败；userdata 有约 224 GiB 真实数据，metadata 独立且 80% 使用 |
 | P16-0005 / P16-0006～0008 | 未开始/不启用 | 无 | 基线不匹配问题不解决前，继续增加补丁不能推进真机可用性 |

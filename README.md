@@ -2,7 +2,7 @@
 
 面向 **OnePlus Ace 2 Pro（PJA110 / `xigua`，SM8550）** 的公开研究记录：评估将 [Android-Ultimate-MultiBoot](https://github.com/Blue-ISE/Android-Ultimate-MultiBoot) 的 dm-thin 双安卓方案迁移到本机 Linux 5.15.180 内核的可行性、补丁兼容性、移植步骤和验证结果。
 
-> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。
+> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。**Task 05（匹配源码排查 + 真实 GPT 布局改造研究）进行中：见 [Task 05 工作记录](reports/task-05-source-and-layout.md)。**
 
 ## 当前结论
 
