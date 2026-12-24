@@ -1,0 +1,28 @@
+# Sanitized GPT summary for /dev/block/sda (userdata UFS LUN)
+# Source: read-only raw dump of primary and backup GPT via existing root ADB
+logical_block_size_bytes=4096
+total_disk_bytes=507137490944
+first_usable_lba=6
+last_usable_lba=123812858
+backup_lba=123812863
+primary_header_crc_ok=yes
+primary_entries_crc_ok=yes
+backup_header_crc_ok=yes
+backup_entries_crc_ok=yes
+primary_backup_entries_match=yes
+
+index	name	first_lba	last_lba	size_bytes	size_gib	flags_hex
+0	ssd	6	7	8192	0.000008	0x0
+1	persist	8	8199	33554432	0.031250	0x0
+2	misc	8200	8455	1048576	0.000977	0x0
+3	keystore	8456	8583	524288	0.000488	0x0
+4	frp	8584	8711	524288	0.000488	0x0
+5	super	8712	3940871	16106127360	15.000000	0x0
+6	vbmeta_system_a	3940872	3940887	65536	0.000061	0x107f000000000000
+7	vbmeta_system_b	3940888	3940903	65536	0.000061	0x107b000000000000
+8	vbmeta_vendor_a	3940904	3940919	65536	0.000061	0x4000000000000
+9	vbmeta_vendor_b	3940920	3940935	65536	0.000061	0x0
+10	metadata	3940936	3957319	67108864	0.062500	0x0
+11	rawdump	3957320	4022855	268435456	0.250000	0x0
+12	splash_odm	4022856	4031211	34226176	0.031876	0x0
+13	userdata	4031212	123812858	490625626112	456.930721	0x0

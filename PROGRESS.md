@@ -96,3 +96,25 @@ Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .conf
 ### 下一步（需要真机，先只读）
 
 下一步需要用户连接真机并明确同意，执行只读审计：当前固件/槽位/Bootloader 官方解锁资格、真实 GPT 布局（不写入）、stock 启动镜像/模块清单/哈希与恢复路径。在此之前不刷写任何 Task03 镜像，也不将编译或主机 lab 结果表述为真机可启动。
+
+## 2026-12-24 晚 — Task 04 真机只读审计
+
+**状态：** 用户已连接真机，只读审计完成。**暂停真机写入：不以 Task02/03 产物刷入当前设备。** 未解锁、未刷机、未清数据、未重启到 fastboot、未向设备写入任何文件。
+
+### 真机发现
+
+- **系统比固定基线新**：实际为 **Android 17 / SDK 37 / `PJA110_17.0.2.301(CN01)`**，安全补丁 2026-12-01，构建日期 2026-11-26，fingerprint `OnePlus/PJA110/OP5943L1:17/CP2A.260605.016/B.3e2f3d0-1859d0c-1859d08:user/release-keys`。硬件 `qcom`，`androidboot.prjname=22851`，当前槽位 **`_a`**。
+- **实际内核**：`5.15.180-android13-8-o-01179-g408877dae2c9`，`#1 SMP PREEMPT Tue Jun 9 13:04:38 UTC 2026 aarch64`，clang/LLD 14.0.7；不是 Task02/03 的 `f73647f94c84`。该 commit 不在本地固定 common git 对象中；2026-12-24 查询 OnePlusOSS 三个 sm8550 仓库公开分支，最新均为 `oneplus/sm8550_b_16.0.0_*`（Ace2Pro common f736），未见 Android17 分支；GitHub API 短 SHA commit 查询返回 422。
+- **root 状态**：ADB 已授权；`adb shell id` 为 `uid=0(root)`，SELinux Enforcing，上下文 `u:r:ksu:s0`，`/data/adb/ksu` 存在。设备已有 KernelSU root；本次仅只读使用，没有安装/改动 root。root 环境有完整性伪装类模块（未在公开证据枚举个人模块）。
+- **Bootloader 实际已解锁**：`getprop` 为 `verifiedbootstate=green`、`flash.locked=1`，但 `/proc/bootconfig` 为 **`androidboot.verifiedbootstate="orange"`**；getprop 值被 root/伪装环境改写，不能当作未解锁证据。未重启进 fastboot；据 bootconfig 判为 orange/已解锁。`ro.oem_unlock_supported=1`。
+- **实际内核配置**：root 可读 `/proc/config.gz`；`# CONFIG_DM_THIN_PROVISIONING is not set`、`DM_DEFAULT_KEY=y`、`DM_CRYPT=y`、`F2FS_FS=y`、`FS_ENCRYPTION_INLINE_CRYPT=y`、`BLK_INLINE_ENCRYPTION=y`、`CFI_CLANG=y`、`MODVERSIONS=y`、`LTO_CLANG_FULL=y` / Thin 未设置。与 Task02 GKI-only 配置（同 6996 行）只有 3 项实质差异：`ARCH_SUPPORTS_PGO_CLANG`（设备 y vs Task02 n）、`OPLUS_FEATURE_SCHED_DDL`（设备 y vs Task02 n）、`UNUSED_KSYMS_WHITELIST` 构建根路径不同。Task03 产物为 Thin LTO，实际 Full LTO；配置近似不等于同源码/同构建。
+- **真实 GPT（`/dev/block/sda`）**：4096-byte LBA，总字节 507,137,490,944；LBA first usable 6 / last usable 123,812,858；primary/backup header 与 entries CRC 均通过且 entries 完全一致。14 分区连续无缝铺满：ssd、persist、misc、keystore、frp、super、vbmeta_system_a/b、vbmeta_vendor_a/b、metadata、rawdump、splash_odm、userdata。`super` LBA 8712–3,940,871（15 GiB）；`metadata` LBA 3,940,936–3,957,319（64 MiB，sda11）；`userdata` LBA 4,031,212–123,812,858（490,625,626,112 B≈456.93 GiB，sda14）。**super 与 userdata 之间夹 7 个分区**，磁盘尾部 userdata 延伸到 last usable，无空闲空间。
+- **参考布局工具直接被拒**：`storage/thin_a_layout.py::propose()` 第 269–270 行要求 `se+1==us and ue==last`；本机 `se+1=3,940,872 != us=4,031,212`，抛 `only contiguous super then final userdata replacement is supported`。返回的布局也声明 `deployable=False, requires_data_recreation=True`。GPT 有 18 个全零空 entry，空 entry 够用不是瓶颈；瓶颈是空间/分区语义。
+- **加密与空间**：`/data` 挂载 `/dev/block/dm-17` F2FS（inlinecrypt），dm-17 slave 为 sda14；`df -k`: 479,124,540 KiB 总、234,494,232 已用、244,630,308 可用（约 224 GiB 已用）。`/metadata` 为独立 F2FS sda11，63,472 KiB 总、50,412 已用、13,060 可用（80%）。fstab userdata 使用 `fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized+wrappedkey_v0`，metadata_encryption `aes-256-xts:wrappedkey_v0`，keydirectory `/metadata/vold/metadata_encryption`。metadata/rawdump/splash_odm 不可当空闲区。
+- **active slot 启动链**：boot_a→sde13（192 MiB 容量，header v4，kernel_size 54,123,008，SHA-256 8fae1260…）、init_boot_a→sde32（8 MiB，ramdisk_size 2,863,730，SHA-256 00cc071b…）、vendor_boot_a→sde24（SHA-256 f72d30c9…）、dtbo_a→sde17（SHA-256 2b61be62…）、recovery_a→sde28、vbmeta_a→sde16、vbmeta_system_a→sda7、vbmeta_vendor_a→sda9。Task03C Image 为 42,269,184 B；Task02/03 `init_boot.img` 仅 2,048 B，与真机 init_boot_a 约 2.86 MB ramdisk 明显不同。
+
+### 结论与下一步
+
+- **暂停写入**：不刷 Task02/03 的 boot/init_boot/vendor_boot/DTBO/vbmeta/super/vendor_dlkm；这不是已证实的硬件不兼容结论，而是源码/启动链/布局不匹配且无恢复演练，风险不可接受。
+- 首选：等待/取得与 `PJA110_17.0.2.301`、内核 `g408877dae2c9` 匹配的 OnePlus 公开源码，按默认 Full LTO 重编并对照 KMI/模块/DTB；同时离线基于真实 GPT 重新设计 thin 布局（例如 userdata 尾部缩容方案），不依赖原 `se+1==us` 工具。若降级 Android16，需完整备份、可恢复固件与用户明确授权。DSU/GSI/多用户等非侵入替代也应作为独立性价比选项评估。
+- 证据：[Task 04 审计报告](reports/task-04-device-readonly-audit.md)、[脱敏证据目录](reports/task-04-evidence/)。原始 GPT/启动镜像只读 dump 仅保存在本机 Windows 临时目录，未提交。

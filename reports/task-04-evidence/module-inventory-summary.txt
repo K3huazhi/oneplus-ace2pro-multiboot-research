@@ -1,0 +1,7 @@
+# Running device vendor_dlkm module inventory (read-only listing)
+vendor_dlkm_ko_count=386
+vendor_dlkm_entries_count=392
+modules_load_lines=505
+vendor_dlkm_ko_list_sha256=8093e3085b14d8abe50383aa8e3a989bb6826201266fdf352daa08cb8d3775b1
+modules_load_sha256=6ba2cfed313d11b52d01799a4cba1243ec5276f020b6e9215acb07060a8ee4c5
+vendor_dlkm_files_mtime_observed=2026-08-12 12:45

@@ -1,0 +1,11 @@
+# Running device GKI config vs Task02 GKI-only generated config
+# Both are 6996 lines; parsed meaningful differences: 3
+ARCH_SUPPORTS_PGO_CLANG: device=y ; Task02_GKI=n
+OPLUS_FEATURE_SCHED_DDL: device=y ; Task02_GKI=n
+UNUSED_KSYMS_WHITELIST: both point to abi_symbollist.raw; build root path differs (device vendor build tree vs /home/builder/ace2pro-build)
+
+For reference, Task03 changed GKI config relative to Task02:
+CONFIG_DM_THIN_PROVISIONING: Task02=n -> Task03=y
+CONFIG_DM_PERSISTENT_DATA / CONFIG_DM_BIO_PRISON: selected =y in Task03
+CONFIG_LTO_CLANG_FULL: Task02=y -> Task03=n
+CONFIG_LTO_CLANG_THIN: Task02=n -> Task03=y

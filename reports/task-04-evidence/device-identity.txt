@@ -1,0 +1,54 @@
+﻿ro.product.brand=OnePlus
+ro.product.model=PJA110
+ro.product.name=PJA110
+ro.product.device=OP5943L1
+ro.build.version.release=17
+ro.build.version.sdk=37
+ro.build.display.id=PJA110_17.0.2.301(CN01)
+ro.build.version.incremental=B.3e2f3d0-1859d0c-1859d08
+ro.build.version.security_patch=2026-12-01
+ro.build.date=Thu Nov 26 15:10:44 CST 2026
+ro.build.type=user
+ro.build.fingerprint=OnePlus/PJA110/OP5943L1:17/CP2A.260605.016/B.3e2f3d0-1859d0c-1859d08:user/release-keys
+ro.vendor.build.fingerprint=OnePlus/PJA110/OP5943L1:17/CP2A.260605.016/B.3e2f3d0-1859d0c-1859d08:user/release-keys
+ro.boot.hardware=qcom
+ro.boot.slot_suffix=_a
+ro.boot.verifiedbootstate=green
+ro.boot.flash.locked=1
+ro.crypto.state=encrypted
+ro.crypto.type=file
+ro.crypto.metadata.enabled=true
+ro.oem_unlock_supported=1
+sys.boot_completed=1
+
+uname_srvm=Linux 5.15.180-android13-8-o-01179-g408877dae2c9 #1 SMP PREEMPT Tue Jun 9 13:04:38 UTC 2026 aarch64
+proc_version=Linux version 5.15.180-android13-8-o-01179-g408877dae2c9 (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Tue Jun 9 13:04:38 UTC 2026
+selinux=Enforcing
+adb_shell_context=u:r:ksu:s0
+adb_shell_is_root=yes (uid=0, context=u:r:ksu:s0)
+kernelsu_data_dir_present=yes (/data/adb/ksu)
+root_modules_present=yes (not enumerated in public evidence)
+getprop_vs_bootconfig=CONFLICT: getprop shows verifiedbootstate green / flash.locked 1; /proc/bootconfig shows androidboot.verifiedbootstate orange; treat bootconfig as lower-level evidence
+
+bootconfig_selected=
+androidboot.hardware = "qcom"
+androidboot.boot_devices = "soc/1d84000.ufshc"
+androidboot.prjname = "22851"
+androidboot.force_normal_boot = "0"
+androidboot.verifiedbootstate = "orange"
+androidboot.slot_suffix = "_a"
+
+userdata_dm_name=dm-17
+userdata_dm_slave=sda14
+data_mount_source=dm-17
+data_mount_fs=f2fs
+data_mount_options_include=inlinecrypt
+fstab_fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized+wrappedkey_v0
+fstab_metadata_encryption=aes-256-xts:wrappedkey_v0
+fstab_keydirectory=/metadata/vold/metadata_encryption
+data_df_kblocks_total=479124540
+data_df_kblocks_used=234494232
+data_df_kblocks_available=244630308
+metadata_df_kblocks_total=63472
+metadata_df_kblocks_used=50412
+metadata_df_kblocks_available=13060

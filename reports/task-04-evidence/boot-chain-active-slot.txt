@@ -1,0 +1,27 @@
+# Active slot boot-chain evidence (read-only)
+slot_suffix=_a
+ro.boot.verifiedbootstate (getprop)=green
+ro.boot.flash.locked (getprop)=1
+/proc/bootconfig androidboot.verifiedbootstate=orange
+/proc/bootconfig androidboot.slot_suffix=_a
+/proc/bootconfig androidboot.prjname=22851
+ro.oem_unlock_supported=1
+interpretation: getprop values conflict with kernel bootconfig; orange is bootloader verified-boot state; getprop appears spoofed by root setup. No fastboot reboot/unlock was performed.
+
+partition      size_bytes      sha256
+boot_a         201326592       8fae12606bd4d31bdbcec599901dde617800264880751bc2ac828e353ba98954
+init_boot_a    8388608         00cc071b04d39b8add8ae1128f4b1a58d6a5855601e6d6213295ab804e9a3d2d
+vendor_boot_a  201326592       f72d30c9c24a7a7122cc9da619dccc1ceb24d6d7d939c0b7e8abf113b8e1eaea
+dtbo_a         25165824        2b61be62418c302415b57d46211e290fa1d370fcdecbca3d580dd0721d6ea2f5
+recovery_a     104857600       (not hashed)
+vbmeta_a       65536           f18386011fbedc79fb25dabf218c47142a10f429ebdf9f8e92f241cfba6f38da
+vbmeta_system_a 65536          a3d8f134ee58af6ad0fdf156cde161110727b62d234e42a40847c2874268265c
+vbmeta_vendor_a 65536          783cb9556509eefbcc742337303457942f3a174514154a9f982ad90e39c6167b
+
+boot_a header: ANDROID!, header_version=4, kernel_size=54123008, ramdisk_size=0
+init_boot_a header: ANDROID!, header_version=4, kernel_size=0, ramdisk_size=2863730
+vendor_boot_a header: VNDRBOOT
+dtbo_a header: dt_table magic 0xd7b7ab1e
+
+# Task03 built boot-chain artifacts for contrast (from reports/task-03-evidence)
+# Task03C: Image=42269184 bytes, Image SHA256=ac264a62...; built init_boot.img was only 2048 bytes in Task02/03.
