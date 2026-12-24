@@ -2,7 +2,8 @@
 
 面向 **OnePlus Ace 2 Pro（PJA110 / `xigua`，SM8550）** 的公开研究记录：评估将 [Android-Ultimate-MultiBoot](https://github.com/Blue-ISE/Android-Ultimate-MultiBoot) 的 dm-thin 双安卓方案迁移到本机 Linux 5.15.180 内核的可行性、补丁兼容性、移植步骤和验证结果。
 
-> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。**Task 05 离线研究已完成：公开 OnePlusOSS 仍无 Android17 匹配源码；破坏性重建与保留数据的尾部缩容均只有离线算术/主机实验，不足以部署。见 [Task 05 报告](reports/task-05-source-and-layout.md)。**
+> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。**Task 05 离线研究已完成：公开 OnePlusOSS 仍无 Android17 匹配源码；破坏性重建与保留数据的尾部缩容均只有离线算术/主机实验，不足以部署。见 [Task 05 报告](reports/task-05-source-and-layout.md)。**  
+**2026-12-25 更新：用户确认当前 ColorOS 17 是第三方移植版；公开 common 提交 `f736…` 的提交消息正是 `Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`。因此回滚到官方 ColorOS 16 `16.0.3.500(CN01)` 是解除源码不匹配的现实路线（会清空数据，需完整备份/官方包/恢复预案），评估见 [Task 06 回滚选项](reports/task-06-rollback-option.md)。尚未开始回滚或写机。**
 
 ## 当前结论
 
@@ -35,6 +36,7 @@
 | [当前状态](STATUS.md) | 阶段状态、下一步入口与验证缺口 |
 | [Task 04：真机只读审计](reports/task-04-device-readonly-audit.md) | 实机 Android17/内核/root 状态、真实 GPT、active slot 启动链哈希、与 Task02/03 的基线差异与暂停写入结论 |
 | [Task 05：匹配源码排查与真实 GPT 布局改造](reports/task-05-source-and-layout.md) | OnePlusOSS 分支复查、参考布局约束、真实 GPT 容量算术、F2FS 1.16 主机离线缩容实验、两种方向及限制 |
+| [Task 06：回滚官方 ColorOS 16 选项](reports/task-06-rollback-option.md) | 移植版 ColorOS17 与官方源码基线关系、目标固件 `PJA110_16.0.3.500(CN01)` 的提交对应、回滚验证与风险/前置条件 |
 | [Task 03：dm-thin 最小增量与主机 lab](reports/task-03-minimal-dmthin-bringup.md) | 启用 dm-thin、P2/P16-0002 适配与三次退出 0 构建、产物哈希、主机侧 dm-thin+F2FS 实验及未验证边界 |
 | [Task 02：内核基线构建](reports/task-02-kernel-baseline-build.md) | 固定源码/工具链、实际构建命令、配置链、产物清单与 SHA-256、警告及未解决问题 |
 | [Task 01：内核补丁静态审计](reports/task-01-kernel-patch-audit.md) | 全部 11 个补丁清单、功能摘要、A/B/C/D 分类、源码差异、风险与下一阶段建议 |

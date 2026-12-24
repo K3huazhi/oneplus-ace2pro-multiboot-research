@@ -2,7 +2,7 @@
 
 > 更新时间：2026-12-24 23:12（Asia/Shanghai）  
 > 当前阶段：**Task 04 真机只读审计、Task 05 匹配源码排查与布局改造离线研究均已完成；暂停真机写入，不刷入 Task 02/03 产物。**  
-> 当前阻塞：实际设备为 Android 17 内核 `g408877dae2c9`，公开 OnePlusOSS 最新仍为 Android 16 `f736…`；真实 GPT 不满足参考布局前提；保留现有数据时最多约 135 GiB pool（保留 320 GiB userdata），无法照搬参考 440 GiB pool。  
+> 当前阻塞：用户确认当前 Android17/ColorOS17 是**第三方移植系统**，不是官方 PJA110 Android17；公开 common `f736…` 提交消息正是 `Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`。**建议回滚到官方 ColorOS 16 `PJA110_16.0.3.500(CN01)`**（会清空数据，需完整备份/官方包/恢复预案）；尚未开始回滚或写机。真实 GPT 不满足参考布局前提；保留现有数据时最多约 135 GiB pool，无法照搬参考 440 GiB pool。  
 > 边界：没有解锁、刷机、清数据、重启到 fastboot 或修改设备分区/文件；F2FS 缩容只在 WSL 普通文件/loop 验证；目标新镜像从未启动；FBE/inline crypto 运行时仍未验证。
 
 ## 阶段状态
@@ -14,6 +14,7 @@
 | Task 02：未修改源码基线构建 | 已完成 | [基线构建报告](reports/task-02-kernel-baseline-build.md) | Full LTO 官方入口退出 0；基线未启用 dm-thin |
 | Task 03：dm-thin 启用、P2/P16-0002 适配与主机 lab | 已完成（离线） | [Task 03 报告](reports/task-03-minimal-dmthin-bringup.md)；[补丁与构建证据](reports/task-03-evidence/) | A/B/C 三次 Thin LTO 构建退出 0；主机 dm-thin+F2FS lab 通过；**不可直接用于当前真机** |
 | **Task 04：真机只读审计** | **已完成** | [Task 04 审计报告](reports/task-04-device-readonly-audit.md)；[脱敏证据](reports/task-04-evidence/) | Bootloader 实际 orange/已解锁；内核/固件与基线不匹配；GPT 无空闲且 super/userdata 不相邻；**暂停写入** |
+| **Task 06：回滚官方 ColorOS16 选项** | **已评估，未开始回滚** | [Task 06 回滚选项](reports/task-06-rollback-option.md) | 用户确认当前 ColorOS17 是第三方移植；目标官方 `PJA110_16.0.3.500(CN01)`，与 common `f736…`/modules `de571…` 的提交消息一致；需清数据/完整备份/官方包，回滚后只读核对内核再继续 |
 | **Task 05：源码排查与真实 GPT 布局改造** | **已完成（离线）** | [Task 05 报告](reports/task-05-source-and-layout.md)；[证据与算术](reports/task-05-evidence/) | 公开 OnePlusOSS 仍无 Android17 分支；精确复核参考布局限制；F2FS-tools 1.16 主机离线缩容 1 GiB→768/704/512 MiB 均 rc0/哈希一致；破坏性重建可数值容纳 440 GiB pool，保留现有数据尾部缩容最多约 135 GiB pool；**均不可直接部署** |
 | 匹配 Android17 内核源码重建 | **阻塞/待官方源码** | 无 | Task05 再查 OnePlusOSS 仍无 `b_17`；需取得实际 `g408877dae2c9` 对应源码或官方更新分支/渠道 |
 | Full LTO 里程碑重建（仅当匹配源可用） | 未开始 | 无 | 当前 Task03 仅 Thin LTO；设备实际 Full LTO |

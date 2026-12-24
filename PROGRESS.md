@@ -136,3 +136,11 @@ Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .conf
   - 方向 A 破坏性重建：super 不扩张时从旧 userdata 起点 `us=4,031,212` 排 roles；440 GiB pool +1 GiB thin_meta +64 MiB metadata2 +1 GiB reserve（external backup=0）共442.0625 GiB，在456.9307 GiB旧 userdata内可放，余14.8682 GiB；加8 GiB示例 backup 后余6.8682 GiB。需清空约224 GiB现有数据/当前 Android17；super 15 GiB是否足够双系统未知；8 GiB示例不是全量备份。
   - 方向 B 保留现有数据尾部缩容：保留300/320/384/400/440 GiB userdata 时，扣除1 GiB thin_meta+64 MiB metadata2+1 GiB reserve后最大 pool 分别154.8672/134.8672/70.8672/54.8672/14.8672 GiB（无本地backup；保留320 GiB时已用约69.88%）。保留当前 stock `/data` 时它不在 thin 池中，非参考共享空闲空间模型，需改架构/安装器；不能保留现有数据又照搬440 GiB pool。
 - **结论**：Task05离线部分完成，但无可部署方案；继续暂停真机写入。证据校验将在 `reports/task-05-evidence/SHA256SUMS`。下一步需用户选择等待官方源码、备份后研究破坏性实验路线、或转向不改内核的替代；任何写机另行明确授权。
+
+## 2026-12-25 00:21 — Task 06 选项评估：回滚官方 ColorOS16
+
+- 用户说明当前 `PJA110_17.0.2.301(CN01)`/ColorOS17 是**第三方移植版**，OnePlus 官方未给 PJA110 发布官方 Android17；因此当前 `g408877dae2c9` 是移植系统带来的内核，不能代表官方 PJA110 Android17 基线。
+- GitHub API 复查最新提交消息：`android_kernel_common_oneplus_sm8550` branch `oneplus/sm8550_b_16.0.0_ace_2_pro` 的 `f73647f94c84` 提交消息为 **`Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`**（2026-03-11）；modules `de57127e1001` 同消息；device `30483bd53804` 最近消息为 16.0.2.400。Task02 固定的三棵源码树正好对应这些提交。
+- **结论：回滚官方 ColorOS16 路线可行，且比等待官方 Android17 源码现实；但目标应是官方完整固件 `PJA110_16.0.3.500(CN01)`（CN01），不能任意 ColorOS16 包。** 会清空现有约224 GiB数据、覆盖移植系统/root，需先完整备份、取得官方完整包/救砖方式；保持 Bootloader 解锁，不要重锁。
+- 回滚后只读验证：`ro.build.display.id`/fingerprint 对应官方 16.0.3.500；`/proc/version` 包含 `gf73647f94c84`；`/proc/config.gz`、GPT/metadata 重新审计。若内核串不符则停止，不刷Task03。后续再按默认 Full LTO 重建。
+- 评估文档 `reports/task-06-rollback-option.md`。**尚未开始回滚；本轮未刷写或修改手机。** 还需用户确认是否接受清空数据，以及是否有官方完整包/回滚方法。
