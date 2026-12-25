@@ -4,6 +4,8 @@
 
 > **当前状态（2026-12-25）**：用户已将设备从第三方移植 ColorOS17 回滚到官方 **ColorOS16 `PJA110_16.0.3.500(CN01)`**；只读复核确认 Bootloader 为 orange/已解锁、当前无 root、/data 经回滚清空至约 2% 使用。官方运行内核为 `5.15.180-android13-8-o-01176-g6333b0dbc8ed`（内部构建 hash），公开 common `f736…`/modules `de571…` 的同步提交消息明确对应 `PJA110_16.0.3.500(CN01)`；官方 GKI 配置与 Task02 GKI 配置仅 2 项差异，源码对应关系大幅增强。**仍不能直接刷 Task03（Thin LTO/启动链未验证）；下一步为离线 Full LTO 重建与 KMI/模块对照。** 回滚前只读审计见 [Task04](reports/task-04-device-readonly-audit.md)，回滚后复核见 [Task07](reports/task-07-post-rollback-audit.md)。
 
+> **2026-12-26 更新（Task08）**：用户开放 root ADB 后完成回滚后只读复核：GPT 与 Task04 几何完全一致、`/metadata` 57% used、`/data` 2% used；官方 active 启动链哈希全部更新。离线 **Full LTO + 官方 PGO profile** 重新构建 Task03C 组合（dm-thin+P2+P16-0002）成功，退出码 0；生成 Full LTO `Image`（54,323,712 B，`9ba13c8b…`）与 439 个 `.ko`。详见 [Task08 报告](reports/task-08-root-audit-and-full-lto-pgo.md)。**仍不可直接刷机**：KMI/模块/启动链与布局/恢复验证未完成。
+
 ## 当前结论
 
 - **有条件可行，属于源码级研究/移植课题，不是现成安装包。** 详细依据见 [Task 00 可行性研究报告](reports/task-00-feasibility.md)。

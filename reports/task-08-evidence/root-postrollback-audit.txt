@@ -1,0 +1,27 @@
+# Post-rollback official ColorOS16 root read-only audit (2026-12-25)
+adb_shell_id=uid=0(root) gid=0(root) groups=0(root),1004,1007,1011,1015,1028,1078,1079,3001,3002,3003,3006,3009,3011,3012; context=u:r:ksu:s0
+selinux=Enforcing
+root_data_paths_present=/data/adb and /data/adb/ksu
+bootconfig_verifiedbootstate=orange
+bootconfig_slot_suffix=_a
+bootconfig_prjname=22851
+bootconfig_hardware=qcom
+getprop_verifiedbootstate=orange
+getprop_flash_locked=0
+
+# active slot _a hashes, read with root sha256sum (not pre-rollback Task04 values)
+boot_a          2040c282814d7f3bd9876d182c0f2abc1b61a140bdb63aa60c425e4651493f28
+init_boot_a     c8b0ecf25c90658e7b02d61279f2c7bbc84ad2a37240d665fe1bd3d48314a079
+vendor_boot_a   7a0a289c8e24242bc3d299048f1027ee44a541668bd2ea92dbd12e2b1d177209
+dtbo_a          3757b870734ef9e5db1606c720c8f03e19eed909e906c07ba4b58f6a42488d80
+vbmeta_a        d230a1c7f5bb785ec99d292c6abbc67d70f0041fe78273514288c04c994de00d
+vbmeta_system_a 7fde18f8f61ab3a1a5d16c1ee07ad8fce7bc923b68359496c60daf9d2f24cfa6
+vbmeta_vendor_a ec878bd3d370ff746a45bf33d35c1fbd1389298391ee27c9fc4671bdb8b78320
+recovery_a      (not hashed)
+
+filesystem_usage:
+  /data on /dev/block/dm-69 f2fs inlinecrypt: total 479124540 KiB, used 7976888 KiB, avail 471147652 KiB, 2% used
+  /metadata on /dev/block/sda11 f2fs: total 63488 KiB, used 35852 KiB, avail 27636 KiB, 57% used
+dm_69_name=userdata; dm_69_slave=sda14; dm-69 uuid differs from pre-rollback
+fstab_userdata=fileencryption=aes-256-xts:aes-256-cts:v2+inlinecrypt_optimized+wrappedkey_v0; keydirectory=/metadata/vold/metadata_encryption; metadata_encryption=aes-256-xts:wrappedkey_v0
+symlinks: super->sda6 userdata->sda14 metadata->sda11 rawdump->sda12 splash_odm->sda13; boot_a->sde13 init_boot_a->sde32 vendor_boot_a->sde24 dtbo_a->sde17 vbmeta_a->sde16 vbmeta_system_a->sda7 vbmeta_vendor_a->sda9
