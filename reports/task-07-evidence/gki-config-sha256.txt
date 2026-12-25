@@ -1,0 +1,2 @@
+gzip_bytes=41392
+gzip_sha256=ed10b3f45d725994aa64bb768270df166e56ab4f7e7aaa8a371598bba36eb96a

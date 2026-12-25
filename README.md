@@ -2,8 +2,7 @@
 
 面向 **OnePlus Ace 2 Pro（PJA110 / `xigua`，SM8550）** 的公开研究记录：评估将 [Android-Ultimate-MultiBoot](https://github.com/Blue-ISE/Android-Ultimate-MultiBoot) 的 dm-thin 双安卓方案迁移到本机 Linux 5.15.180 内核的可行性、补丁兼容性、移植步骤和验证结果。
 
-> **当前状态（2026-12-24 晚）**：已完成 Task 04 真机只读审计。实际设备为 **Android 17 / PJA110_17.0.2.301(CN01)**，运行内核 `5.15.180-android13-8-o-01179-g408877dae2c9`，与 Task 02/03 的公开 Android 16 基线 `f736…` 不同；Bootloader 实际为 **orange（已解锁）**（getprop 的 green/locked 与 `/proc/bootconfig` 矛盾，后者可信）；真实 GPT 中 `super` 与 `userdata` 不相邻且磁盘无空闲空间，参考布局工具的前提不成立。**结论：暂停真机写入，不刷入 Task 02/03 产物。** 本阶段没有解锁、刷机、清数据或改动设备；设备上的现有 KernelSU root、`init_boot` 和加密 `metadata` 必须保留。目标镜像仍未启动，FBE/inline crypto 运行时仍未验证。**Task 05 离线研究已完成：公开 OnePlusOSS 仍无 Android17 匹配源码；破坏性重建与保留数据的尾部缩容均只有离线算术/主机实验，不足以部署。见 [Task 05 报告](reports/task-05-source-and-layout.md)。**  
-**2026-12-25 更新：用户确认当前 ColorOS 17 是第三方移植版；公开 common 提交 `f736…` 的提交消息正是 `Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`。因此回滚到官方 ColorOS 16 `16.0.3.500(CN01)` 是解除源码不匹配的现实路线（会清空数据，需完整备份/官方包/恢复预案），评估见 [Task 06 回滚选项](reports/task-06-rollback-option.md)。尚未开始回滚或写机。**
+> **当前状态（2026-12-25）**：用户已将设备从第三方移植 ColorOS17 回滚到官方 **ColorOS16 `PJA110_16.0.3.500(CN01)`**；只读复核确认 Bootloader 为 orange/已解锁、当前无 root、/data 经回滚清空至约 2% 使用。官方运行内核为 `5.15.180-android13-8-o-01176-g6333b0dbc8ed`（内部构建 hash），公开 common `f736…`/modules `de571…` 的同步提交消息明确对应 `PJA110_16.0.3.500(CN01)`；官方 GKI 配置与 Task02 GKI 配置仅 2 项差异，源码对应关系大幅增强。**仍不能直接刷 Task03（Thin LTO/启动链未验证）；下一步为离线 Full LTO 重建与 KMI/模块对照。** 回滚前只读审计见 [Task04](reports/task-04-device-readonly-audit.md)，回滚后复核见 [Task07](reports/task-07-post-rollback-audit.md)。
 
 ## 当前结论
 

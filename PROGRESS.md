@@ -144,3 +144,12 @@ Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .conf
 - **结论：回滚官方 ColorOS16 路线可行，且比等待官方 Android17 源码现实；但目标应是官方完整固件 `PJA110_16.0.3.500(CN01)`（CN01），不能任意 ColorOS16 包。** 会清空现有约224 GiB数据、覆盖移植系统/root，需先完整备份、取得官方完整包/救砖方式；保持 Bootloader 解锁，不要重锁。
 - 回滚后只读验证：`ro.build.display.id`/fingerprint 对应官方 16.0.3.500；`/proc/version` 包含 `gf73647f94c84`；`/proc/config.gz`、GPT/metadata 重新审计。若内核串不符则停止，不刷Task03。后续再按默认 Full LTO 重建。
 - 评估文档 `reports/task-06-rollback-option.md`。**尚未开始回滚；本轮未刷写或修改手机。** 还需用户确认是否接受清空数据，以及是否有官方完整包/回滚方法。
+
+## 2026-12-25 13:15 — Task 07 官方 ColorOS16 回滚后只读复核
+
+- 用户已降级；只读确认：`PJA110_16.0.3.500(CN01)`，Android16/SDK36，OTA `PJA110_11.H.11_3110_202601292238`，增量 `T.d23ed3_153c750_152d292`（构建2026-01-29，安全补丁2026-02-01），官方 PJA110 fingerprint。Bootloader `orange` + `flash.locked=0`（属性一致，不再有移植版伪装）；`ro.boot.slot_suffix=_a`。
+- 当前 ADB `uid=2000(shell)`、`which su` 空、`/data/adb` permission denied → **无 root 可用**；本次未运行 adb root/提权，未写设备。`/data` 已被回滚清空到近新状态：总计479,124,540 KiB、已用7,901,324 KiB（2%）、可用471,092,144 KiB；dm-69 f2fs inlinecrypt。`/proc/config.gz` shell 可读（world-readable），已带走分析。
+- 官方内核：`5.15.180-android13-8-o-01176-g6333b0dbc8ed`，构建于2025-12-12，clang14.0.7。**与公开 f736 提交hash不同**；但 OnePlusOSS common f736 与 modules de571 的提交消息都是 `Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`；公开 OSS 同步 commit 与厂商内部 build hash 不要求相同。**修正 Task06 验收标准：不能只看 `/proc/version` 是否含 gf736。**
+- 官方 `/proc/config.gz` 6996行，与 Task02 GKI config 6996行仅2项差异：`ARCH_SUPPORTS_PGO_CLANG` 官方 y/Task02 n；`UNUSED_KSYMS_WHITELIST` 路径。移植版多出的 `OPLUS_FEATURE_SCHED_DDL=y` 差异消失。官方 `DM_THIN_PROVISIONING` 仍未启用，DM_DEFAULT_KEY/DM_CRYPT/F2FS/inline crypt/BLK_INLINE/Full LTO/CFI/MODVERSIONS 已启用。
+- 因无 root，无法重读 `/proc/bootconfig`、raw GPT、启动链sha、`/metadata`；只确认 `super→sda6`、`userdata→sda14`、`metadata→sda11`、`/data`总量同Task04。**旧Task04 GPT/哈希不能当成回滚后证明**；后续需用户授权 re-root 或 TWRP/fastboot 只读环境重审。
+- 结论：源码阻塞大幅缓解，回滚到官方16.0.3.500方向正确；仍不能直接刷 Task03 Thin LTO，下一步离线 Full LTO 重建 + KMI/模块/启动产物对照。`/data` 现在几乎为空，若后续选破坏性重建实验，数据损失的障碍已大幅下降，但备份/恢复/安装器仍未完成。报告 `reports/task-07-post-rollback-audit.md`、证据 `reports/task-07-evidence/`；更新 README/STATUS/PROGRESS 并推送。本轮只读，无设备写入。

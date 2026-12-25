@@ -1,0 +1,52 @@
+# OnePlusOSS source-sync mapping for official ColorOS16 PJA110_16.0.3.500(CN01)
+
+Audit date: 2026-12-25 (Asia/Shanghai), GitHub REST API public branch metadata.
+
+User-confirmed context: the earlier ColorOS17 PJA110_17.0.2.301(CN01) system was a
+third-party port, not an official PJA110 Android17 release. The device was then
+rolled back by the user to official ColorOS16 PJA110_16.0.3.500(CN01).
+
+Public branch latest commits (GitHub API):
+- OnePlusOSS/android_kernel_common_oneplus_sm8550 branch
+  oneplus/sm8550_b_16.0.0_ace_2_pro
+  f73647f94c84f5eabcaa00500594e152a29a4d38 (2026-03-11)
+  message: "Synchronize code for OnePlus PJA110_16.0.3.500(CN01)"
+- OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8550 branch
+  oneplus/sm8550_b_16.0.0_ace_2_pro
+  de57127e10013d7269e791b43b8fce6718896e70 (2026-03-11)
+  message: "Synchronize code for OnePlus PJA110_16.0.3.500(CN01)"
+- OnePlusOSS/android_kernel_oneplus_sm8550 branch
+  oneplus/sm8550_b_16.0.0_ace_2_pro
+  30483bd5380464b2fcdec9d5002ba4e4086620a0 (2025-12-25)
+  message: "Synchronize code for OnePlus PJA110_16.0.2.400(CN01)"
+  (this repository's latest commit is older; modules/devicetree synced for
+  16.0.3.500 in the modules repo above)
+
+Links:
+https://github.com/OnePlusOSS/android_kernel_common_oneplus_sm8550/commit/f73647f94c84f5eabcaa00500594e152a29a4d38
+https://github.com/OnePlusOSS/android_kernel_oneplus_sm8550/commit/30483bd5380464b2fcdec9d5002ba4e4086620a0
+https://github.com/OnePlusOSS/android_kernel_modules_and_devicetree_oneplus_sm8550/commit/de57127e10013d7269e791b43b8fce6718896e70
+
+Official running kernel after rollback:
+  Linux version 5.15.180-android13-8-o-01176-g6333b0dbc8ed ...
+  Built Fri Dec 12 11:37:03 UTC 2025.
+  The visible suffix g6333b0dbc8ed is an internal build commit hash, not the
+  public OSS synchronization commit hash f73647f94c84. OSS sync commits are
+  created later on the public upstream history; a literal version-suffix match
+  to f736 therefore must NOT be required as the sole acceptance test.
+
+Supporting configuration comparison (see config-delta-vs-task02-gki.txt):
+  Official ColorOS16 GKI config and Task02 GKI config both have 6,996 lines.
+  Meaningful differences: only ARCH_SUPPORTS_PGO_CLANG (official y, Task02 n)
+  and the build-root path in UNUSED_KSYMS_WHITELIST. The ported ColorOS17
+  config had an additional OPLUS_FEATURE_SCHED_DDL=y difference.
+  Official config still has # CONFIG_DM_THIN_PROVISIONING is not set,
+  CONFIG_DM_DEFAULT_KEY=y, CONFIG_FS_ENCRYPTION_INLINE_CRYPT=y,
+  CONFIG_LTO_CLANG_FULL=y, CONFIG_CFI_CLANG=y, CONFIG_MODVERSIONS=y.
+
+Conclusion level:
+  Strong source/version correspondence: official display build matches the
+  commit messages for common/modules public branch, and the official running
+  config is nearly identical to Task02's GKI config. Still, this is not a
+  bit-for-bit or KMI proof; a Full-LTO rebuild from f736 and comparison of
+  generated module/ABI artifacts remains required before any flash.

@@ -1,0 +1,12 @@
+# Post-rollback official ColorOS16 GKI config vs Task02 GKI config
+# Official config: /proc/config.gz from PJA110_16.0.3.500(CN01), captured read-only via adb (world-readable)
+# Both configs have 6996 lines.
+parsed_meaningful_diffs=2
+ARCH_SUPPORTS_PGO_CLANG: official=y ; Task02_GKI=n
+UNUSED_KSYMS_WHITELIST: both point to abi_symbollist.raw; build root path differs (official vendor build tree vs /home/builder/ace2pro-build)
+
+# Task03 GKI config additionally changes (not present in official running kernel):
+CONFIG_DM_THIN_PROVISIONING: official=n -> Task03=y
+CONFIG_DM_PERSISTENT_DATA / CONFIG_DM_BIO_PRISON: selected=y only in Task03
+CONFIG_LTO_CLANG_FULL: official=y -> Task03=n
+CONFIG_LTO_CLANG_THIN: official=n -> Task03=y

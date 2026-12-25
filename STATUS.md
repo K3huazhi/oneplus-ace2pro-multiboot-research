@@ -1,9 +1,9 @@
 # 当前研究状态
 
-> 更新时间：2026-12-24 23:12（Asia/Shanghai）  
-> 当前阶段：**Task 04 真机只读审计、Task 05 匹配源码排查与布局改造离线研究均已完成；暂停真机写入，不刷入 Task 02/03 产物。**  
-> 当前阻塞：用户确认当前 Android17/ColorOS17 是**第三方移植系统**，不是官方 PJA110 Android17；公开 common `f736…` 提交消息正是 `Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`。**建议回滚到官方 ColorOS 16 `PJA110_16.0.3.500(CN01)`**（会清空数据，需完整备份/官方包/恢复预案）；尚未开始回滚或写机。真实 GPT 不满足参考布局前提；保留现有数据时最多约 135 GiB pool，无法照搬参考 440 GiB pool。  
-> 边界：没有解锁、刷机、清数据、重启到 fastboot 或修改设备分区/文件；F2FS 缩容只在 WSL 普通文件/loop 验证；目标新镜像从未启动；FBE/inline crypto 运行时仍未验证。
+> 更新时间：2026-12-25 13:15（Asia/Shanghai）  
+> 当前阶段：**用户已回滚官方 ColorOS16；Task07 回滚后只读复核完成。公开 f736 源码与官方 `PJA110_16.0.3.500(CN01)` 的对应关系大幅增强，下一步为离线 Full LTO 重建。继续暂停真机写入，不直接刷 Task02/03 产物。**  
+> 当前事实：官方 Android16/SDK36、显示版本 `PJA110_16.0.3.500(CN01)`、内核 `5.15.180-android13-8-o-01176-g6333b0dbc8ed`（内部构建 hash）；Bootloader orange/已解锁；当前 ADB 为 uid=2000 shell、无 root；/data 因回滚清空至约 2% 使用。官方 GKI 配置与 Task02 GKI 配置同为6996行、仅2项差异；Task03 仍是 Thin LTO 且未在真机验证。  
+> 边界：本次复核没有写入手机；F2FS 缩容只在 WSL 普通文件/loop 验证；目标新镜像从未启动；FBE/inline crypto 运行时仍未验证。Task04 GPT/启动链哈希为回滚前数据，回滚后因无 root 未重新 dump，需后续复测。
 
 ## 阶段状态
 
@@ -14,13 +14,24 @@
 | Task 02：未修改源码基线构建 | 已完成 | [基线构建报告](reports/task-02-kernel-baseline-build.md) | Full LTO 官方入口退出 0；基线未启用 dm-thin |
 | Task 03：dm-thin 启用、P2/P16-0002 适配与主机 lab | 已完成（离线） | [Task 03 报告](reports/task-03-minimal-dmthin-bringup.md)；[补丁与构建证据](reports/task-03-evidence/) | A/B/C 三次 Thin LTO 构建退出 0；主机 dm-thin+F2FS lab 通过；**不可直接用于当前真机** |
 | **Task 04：真机只读审计** | **已完成** | [Task 04 审计报告](reports/task-04-device-readonly-audit.md)；[脱敏证据](reports/task-04-evidence/) | Bootloader 实际 orange/已解锁；内核/固件与基线不匹配；GPT 无空闲且 super/userdata 不相邻；**暂停写入** |
-| **Task 06：回滚官方 ColorOS16 选项** | **已评估，未开始回滚** | [Task 06 回滚选项](reports/task-06-rollback-option.md) | 用户确认当前 ColorOS17 是第三方移植；目标官方 `PJA110_16.0.3.500(CN01)`，与 common `f736…`/modules `de571…` 的提交消息一致；需清数据/完整备份/官方包，回滚后只读核对内核再继续 |
+| **Task 06：回滚官方 ColorOS16** | **用户已执行回滚** | [Task 06 回滚选项](reports/task-06-rollback-option.md) | 公开 common `f736…`/modules `de571…` 的提交消息对应官方 `PJA110_16.0.3.500(CN01)`；现已为官方 Android16 |
+| **Task 07：回滚后只读复核** | **已完成（只读）** | [Task 07 报告](reports/task-07-post-rollback-audit.md)；[证据](reports/task-07-evidence/) | 官方 16.0.3.500 已确认；内核 g6333b0dbc8ed（内部构建 hash）、config 与 Task02 GKI 仅2项差异；root 不在 ADB 会话；/data 约2% used；未重新读取GPT |
 | **Task 05：源码排查与真实 GPT 布局改造** | **已完成（离线）** | [Task 05 报告](reports/task-05-source-and-layout.md)；[证据与算术](reports/task-05-evidence/) | 公开 OnePlusOSS 仍无 Android17 分支；精确复核参考布局限制；F2FS-tools 1.16 主机离线缩容 1 GiB→768/704/512 MiB 均 rc0/哈希一致；破坏性重建可数值容纳 440 GiB pool，保留现有数据尾部缩容最多约 135 GiB pool；**均不可直接部署** |
-| 匹配 Android17 内核源码重建 | **阻塞/待官方源码** | 无 | Task05 再查 OnePlusOSS 仍无 `b_17`；需取得实际 `g408877dae2c9` 对应源码或官方更新分支/渠道 |
-| Full LTO 里程碑重建（仅当匹配源可用） | 未开始 | 无 | 当前 Task03 仅 Thin LTO；设备实际 Full LTO |
-| 基于真实 GPT 的 thin 布局重新设计 | 仅完成离线算术/主机 shrink 可行性 | [layout-scenarios.txt](reports/task-05-evidence/layout-scenarios.txt)；[f2fs shrink lab](reports/task-05-evidence/f2fs-tools-1.16-provenance.txt) | 仍无安装器/profile/GPT 写入实现，不能部署；方向 A 需清空现有 224 GiB 数据；方向 B 需新架构且非共享池 |
+| 官方 ColorOS16 / f736 源码对应确认 | **强对应，待重建验证** | [task-07 report](reports/task-07-post-rollback-audit.md) | 版本显示 16.0.3.500、提交消息明确对应 f736/de571；实际内部构建 hash g6333b0dbc8ed 不可直接与公开同步 hash 比较；官方 GKI 配置与 Task02 仅2差异 |
+| **离线 Full LTO 里程碑重建** | **下一步（未开始）** | 无 | 基于 f736/30483/de571 + Task03C 补丁，默认 Full LTO；需核对 PGO 配置差异、KMI/模块/启动链，不写机 |
+| 回滚后重新只读审计 GPT/启动链 | 未执行（缺 root/恢复环境） | Task04 数据仅回滚前 | 当前 ADB shell uid2000，无 su；需用户授权后重新 root 或进入 TWRP/fastboot 只读环境 |
+| 基于真实 GPT 的 thin 布局重新设计 | 仅完成离线算术/主机 shrink 可行性 | [layout-scenarios.txt](reports/task-05-evidence/layout-scenarios.txt)；[f2fs shrink lab](reports/task-05-evidence/f2fs-tools-1.16-provenance.txt) | /data 已被回滚清空，方向A的数据障碍已消失，但 GPT/GPT安装器/恢复验证仍缺；方向B仍需新架构 |
 | P16-0005 / P16-0006～0008 | 未开始/不启用 | 无 | 基线不匹配问题不解决前，继续增加补丁不能推进真机可用性 |
 | 真机刷入 / 双系统原型 | **未授权、暂停** | 无 | 不刷 Task02/03 的 boot/init_boot/vendor_boot/DTBO/vbmeta/super/vendor_dlkm |
+
+## Task 07 回滚后只读结果（当前设备状态）
+
+- 官方系统：`PJA110_16.0.3.500(CN01)`，Android16/SDK36，构建 `T.d23ed3_153c750_152d292`（2026-01-29），OTA `PJA110_11.H.11_3110_202601292238`，安全补丁 2026-02-01。
+- Bootloader：`ro.boot.verifiedbootstate=orange`、`ro.boot.flash.locked=0`（当前一致，不再有移植版伪装冲突）。ADB shell 为 `uid=2000(shell)`，`which su` 无结果、`/data/adb` 访问被拒 → 当前无 root；未尝试 adb root/提权。
+- 官方内核：`5.15.180-android13-8-o-01176-g6333b0dbc8ed`，编译于 2025-12-12，clang14.0.7。不是公开 f736 的内部 hash 同值，但公开 common `f736…` 和 modules `de571…` 提交消息均为 `Synchronize code for OnePlus PJA110_16.0.3.500(CN01)`；**Task06 里要求 `/proc/version` 包含 gf736 的验收条件过严，不能作为唯一判据**。强对应仍需 Full LTO 重建/KMI 对照确认。
+- 官方 `/proc/config.gz`（6,996 行，gzip SHA256 `ed10b3f4…`）：`DM_THIN_PROVISIONING` 未启用；`DM_DEFAULT_KEY=y`、`DM_CRYPT=y`、`F2FS_FS=y`、`FS_ENCRYPTION_INLINE_CRYPT=y`、`BLK_INLINE_ENCRYPTION=y`、`LTO_CLANG_FULL=y`、`CFI_CLANG=y`、`MODVERSIONS=y`。与 Task02 GKI-only 配置同 6996 行，实质差异仅 `ARCH_SUPPORTS_PGO_CLANG`（官方 y/Task02 n）和 `UNUSED_KSYMS_WHITELIST` 路径；移植版之前的 `OPLUS_FEATURE_SCHED_DDL=y` 差异已消失。
+- `/data` 总量 479,124,540 KiB、已用 7,901,324 KiB（2%）、可用 471,092,144 KiB；`/dev/block/dm-69` F2FS inlinecrypt。回滚已清空旧数据（用户需自行确认备份完整），这台手机当前接近全新实验状态。
+- 因无 root，回滚后未重读 GPT/启动链；仅确认 `super -> sda6`、`userdata -> sda14`、`metadata -> sda11` 与数据容量同 Task04。**Task04 的 GPT/哈希是回滚前读数，不能当回滚后证明；需在取得 root/恢复环境后重做只读审计。**
 
 ## Task 04 已确认事实
 
@@ -112,8 +123,8 @@ CONFIG_MODVERSIONS=y
 
 ## 下一步（建议）
 
-1. **暂停刷机**，不写入任何 Task02/03 镜像。
-2. **首选离线路线**：寻找/等待 OnePlus 官方公开与当前 Android17 固件（`PJA110_17.0.2.301`）匹配的内核源码（实际内核 `g408877dae2c9`）；拿到后按默认 **Full LTO** 重编，保留完整配置/KMI/模块/DTB对照。
-3. **布局离线设计**：以真实 GPT 为输入，设计不依赖 `super 后紧邻 userdata` 的新方案（如尾部缩容新增分区），明确数据备份/恢复与 `metadata` 保护；不得盲目重用 rawdump/splash_odm。
-4. **若坚持降级 Android16**：先准备完整备份、确认可恢复固件与降级路径，再单独评估；当前未授权/未执行。
+1. **暂停刷机**，不直接写入 Task02/03 镜像；当前手机已是官方 ColorOS16，可继续只读/离线工作。
+2. **下一步离线任务：Full LTO 里程碑重建**——在固定 f736/30483/de571 源码上保留 Task03C 的 dm-thin 配置+P2+P16 补丁，用默认 Full LTO 构建；核对官方 `ARCH_SUPPORTS_PGO_CLANG=y` 差异的处理方式，保存产物/日志/哈希，对比 Task02/03 的 KMI、`Module.symvers`、模块与启动产物。
+3. **重新做只读 GPT/启动链审计**：需要用户另行授权恢复 root（如 KernelSU）或进入 TWRP/fastboot 只读环境后才能确认回滚后的 GPT/`metadata`/启动分区；Task04 的旧读数不能代替。
+4. **布局离线设计**：/data 已被回滚清空，方向A（破坏性重建，440 GiB pool 算术可放）的数据障碍消失；但仍需恢复包/安装器/profile/KMS凭据隔离/恢复演练与独立复核，不能直接写机。
 5. **替代目标**：若首要目标是日常双 Android 而非 dm-thin 移植，评估 DSU/GSI、工作资料/多用户等非侵入方案。

@@ -1,0 +1,51 @@
+# Post-rollback device identity (read-only, 2026-12-25 13:15 +08:00)
+# No serial, MAC, GPT GUID, or personal data included.
+
+ro.product.brand=OnePlus
+ro.product.model=PJA110
+ro.product.name=PJA110
+ro.product.device=OP5943L1
+ro.boot.hardware=qcom
+ro.boot.prjname=22851
+ro.boot.slot_suffix=_a
+ro.boot.verifiedbootstate=orange
+ro.boot.flash.locked=0
+ro.build.version.release=16
+ro.build.version.sdk=36
+ro.build.display.id=PJA110_16.0.3.500(CN01)
+ro.build.version.ota=PJA110_11.H.11_3110_202601292238
+ro.build.version.incremental=T.d23ed3_153c750_152d292
+ro.build.version.security_patch=2026-02-01
+ro.build.date=Thu Jan 29 20:47:20 CST 2026
+ro.build.type=user
+ro.build.flavor=qssi-user
+ro.build.fingerprint=OnePlus/PJA110/OP5943L1:16/BP2A.250605.015/T.d23ed3_153c750_152d292:user/release-keys
+ro.vendor.build.fingerprint=OnePlus/PJA110/OP5943L1:16/BP2A.250605.015/T.d23ed3_153c750_152d292:user/release-keys
+ro.crypto.state=encrypted
+ro.crypto.type=file
+ro.crypto.metadata.enabled=true
+sys.boot_completed=1
+
+uname_srvm=Linux 5.15.180-android13-8-o-01176-g6333b0dbc8ed #1 SMP PREEMPT Fri Dec 12 11:37:03 UTC 2025 aarch64
+proc_version=Linux version 5.15.180-android13-8-o-01176-g6333b0dbc8ed (build-user@build-host) (Android (8508608, based on r450784e) clang version 14.0.7 (https://android.googlesource.com/toolchain/llvm-project 4c603efb0cca074e9238af8b4106c30add4418f6), LLD 14.0.7) #1 SMP PREEMPT Fri Dec 12 11:37:03 UTC 2025
+kernel_version_suffix=g6333b0dbc8ed (NOT gf73647f94c84; see task-07 report for the public-sync hash vs internal build hash distinction)
+
+adb_shell_id=uid=2000(shell) gid=2000(shell) context=u:r:shell:s0
+which_su=<empty>
+selinux=Enforcing
+ro.debuggable=0
+ro.adb.secure=1
+root_access_status=No root shell available in this session; root-only /data/adb listing returned permission denied; no root command was attempted or used.
+
+data_filesystem=/dev/block/dm-69 on /data (f2fs, mounted options include inlinecrypt)
+data_df_kblocks_total=479124540
+data_df_kblocks_used=7901324
+data_df_kblocks_available=471092144
+data_df_use_percent=2
+data_post_rollback_state=Near-empty after official rollback (user data not preserved by rollback; previous ~223.6 GiB data was not audited here for backup completeness)
+
+post_rollback_read_only_limits:
+- /proc/config.gz was world-readable (41,392 bytes gzip; 6,996 lines after decompression) and was read.
+- /proc/bootconfig and raw block devices were not readable as the shell user; no raw GPT re-dump, boot-chain sha256, metadata df, or root-level /proc/mounts audit was performed after rollback.
+- /dev/block/by-name symlinks visible as shell: super -> sda6, userdata -> sda14, metadata -> sda11 (same names as Task04).
+- The official rollback was performed by the user before this audit; no flashing, root, or device writes were performed by the agent.
