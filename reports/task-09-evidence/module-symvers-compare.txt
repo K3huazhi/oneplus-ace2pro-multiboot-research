@@ -1,0 +1,11 @@
+# Module.symvers / KMI export comparison
+task02: bytes=715442 lines=10834 raw_sha256=2c58cf40c6cef280d619527718ddfe011d2c5e59e971d0d93ff5d5209cd8cc61 canonical_sorted_sha256=3307e4010d465f0e0482d766694a4880dd783459072b9158850dfde5c94464fd
+task03c: bytes=715442 lines=10834 raw_sha256=f5f03985a41439d61933bb961f5abf9bf4e07af28d1fda7e7dd4593853cc171a canonical_sorted_sha256=3307e4010d465f0e0482d766694a4880dd783459072b9158850dfde5c94464fd
+task08: bytes=715442 lines=10834 raw_sha256=2c58cf40c6cef280d619527718ddfe011d2c5e59e971d0d93ff5d5209cd8cc61 canonical_sorted_sha256=3307e4010d465f0e0482d766694a4880dd783459072b9158850dfde5c94464fd
+
+task02 raw == task08 raw: True
+task03c raw == task02 raw: False
+task02 canonical == task03c canonical: True
+task02 canonical == task08 canonical: True
+task02 vs task03c differing raw lines: 46
+Explanation: Task03C Thin LTO changed only order of 46 lines; symbol names/CRCs/modules/exports were identical. Task08 Full LTO+PGO restored byte-identical Task02 Module.symvers. No exported symbol/CRC delta found across the three builds.

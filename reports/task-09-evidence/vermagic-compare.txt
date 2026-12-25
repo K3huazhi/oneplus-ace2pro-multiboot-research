@@ -1,0 +1,11 @@
+# Official ColorOS16 vendor module metadata vs Task08-built same-name modules
+
+## bam_dma
+official: bytes=65944 sha256=30b315e185bb5e52975c016a3ab824151b0a8c496b30e721ec32b8718e3162e9 name=bam_dma vermagic=5.15.180-gdc4a4a133fda SMP preempt mod_unload modversions aarch64 depends=qcom_ipc_logging
+task08: bytes=541792 sha256=284d175d090e0fe7efd5805f1405dd651a88616c21c02dc25eb668c8ecdd2323 name=bam_dma vermagic=5.15.180-g30483bd53804-dirty SMP preempt mod_unload modversions aarch64 depends=qcom_ipc_logging
+
+## oplus_locking_strategy
+official: bytes=143536 sha256=6e96ce42434bdf8000dbb0c566a6c426f27a23d0500ba2bee4a8c04e16620fe3 name=oplus_locking_strategy vermagic=5.15.180-gdc4a4a133fda SMP preempt mod_unload modversions aarch64 depends=oplus_bsp_sched_assist
+task08: bytes=1926816 sha256=c1983679f835759796a5d07296c8bed44ba58a3df151333c33fb92473d6f2aa0 name=oplus_locking_strategy vermagic=5.15.180-g30483bd53804-dirty SMP preempt mod_unload modversions aarch64 depends=oplus_bsp_sched_assist
+
+Observation: official modules are built against vermagic suffix gdc4a4a133fda (not the public device-repo commit 30483bd53804; and not the running GKI suffix g6333b0dbc8ed). Task08 modules carry g30483bd53804-dirty from the fixed public device tree + local changes. Official bam_dma/oplus_locking_strategy are far smaller than the corresponding Task08 artifacts.

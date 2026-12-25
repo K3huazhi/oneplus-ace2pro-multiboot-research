@@ -1,0 +1,14 @@
+# Task08 init_boot.img header analysis (local artifact, no phone write)
+file_size=2048 magic=b'ANDROID!'
+v0 interpretation: kernel_size=0 kernel_addr=0x10008000 ramdisk_size=0 ramdisk_addr=0x0 second_size=0 tags_addr=0x10000100 page_size=2048 header_version=0
+Conclusion: Task08 init_boot.img is a minimal v0 header with no kernel and no ramdisk (only one 2048-byte page). It is not a candidate init_boot for the target/device.
+
+Build script context (kernel_platform/build/kernel/build_utils.sh around lines 560-621):
+  MKINITBOOTIMG_ARGS gets --ramdisk GKI_RAMDISK_PREBUILT_BINARY and --header_version only if that prebuilt ramdisk file exists.
+  Then init_boot.img is produced by invoking mkbootimg with MKINITBOOTIMG_ARGS.
+  Log shows "init_boot image created at ..." with no error; the prebuilt ramdisk prerequisite was apparently absent, leaving mkbootimg with only --output.
+
+Other Task08 boot artifacts (local parse):
+  boot.img: 54329344 bytes, magic ANDROID!, header_version=4, kernel_size=54323712, ramdisk_size=0, header_size=1584; plausible Full LTO kernel boot header but not tested on device.
+  vendor_boot.img: 4935680 bytes, magic VNDRBOOT.
+  Task08 vendor_dlkm.img is ext2 volume vendor_dlkm; modules live under /lib/modules/5.15.180-g30483bd53804-dirty/.

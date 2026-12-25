@@ -6,6 +6,8 @@
 
 > **2026-12-26 更新（Task08）**：用户开放 root ADB 后完成回滚后只读复核：GPT 与 Task04 几何完全一致、`/metadata` 57% used、`/data` 2% used；官方 active 启动链哈希全部更新。离线 **Full LTO + 官方 PGO profile** 重新构建 Task03C 组合（dm-thin+P2+P16-0002）成功，退出码 0；生成 Full LTO `Image`（54,323,712 B，`9ba13c8b…`）与 439 个 `.ko`。详见 [Task08 报告](reports/task-08-root-audit-and-full-lto-pgo.md)。**仍不可直接刷机**：KMI/模块/启动链与布局/恢复验证未完成。
 
+> **2026-12-26 更新（Task09）**：KMI 导出符号对照结果良好——Task02 与 Task08 的 `Module.symvers` **逐字节相同**（`2c58cf40…`，10,834 行），Task03C 仅 46 行顺序不同、符号/CRC 全部一致；PGO/Full LTO+dm-thin/P2/P16 未改变导出 KMI。**但发现两个打包阻断：** 官方 `/vendor_dlkm` 有 386 个 `.ko`，Task08 out/dist 439 个，交集仅 292（官方独有 94 个含 camera/msm_drm/msm_kgsl/音频/WLAN/rmnet 等；Task08 独有 147 个旧配置模块），官方模块 vermagic 为 `…gdc4a4a133fda`，Task08 为 `…g30483bd53804-dirty`；且 Task08 `init_boot.img` 只有 2,048 B，是 `header_version=0`、kernel/ramdisk 均为 0 的最小空头，根因是 GKI ramdisk/header 参数未进入 mkbootimg。**仍不可刷机。** 详见 [Task09 报告](reports/task-09-kmi-and-boot-chain-audit.md)。
+
 ## 当前结论
 
 - **有条件可行，属于源码级研究/移植课题，不是现成安装包。** 详细依据见 [Task 00 可行性研究报告](reports/task-00-feasibility.md)。
