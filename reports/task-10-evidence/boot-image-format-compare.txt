@@ -1,0 +1,15 @@
+# Test1 boot image format postmortem evidence
+
+## stock ColorOS16 boot.img
+{'size': 201326592, 'sha': 'a0128b0c067453151b9672c5fbacc92cf910c3e1f3c91155e7d219fb9acdfa17', 'kernel': 54123008, 'ramdisk': 0, 'osv': '0x1a0001a2', 'hsz': 1584, 'hv': 4, 'cmdline': b''}
+AVB footer offset=201326528; footer algorithm SHA256_RSA4096; public key sha1=30e0d45da5582e9d768180d5d9bf5c98d896df2b; original image size=54128640; vbmeta header chain boot expects that OEM public key
+
+## Test1 original boot-test1.img
+{'size': 54329344, 'sha': '97e6c8745f45cc5be686083979ca72f91cd67efa9d273573f6de85ac07fea27b', 'kernel': 54323712, 'ramdisk': 0, 'osv': '0x0', 'hsz': 1584, 'hv': 4, 'cmdline': b''}
+AVB footer: none
+
+## Test1.1 offline repaired boot-test1.1.img
+{'size': 201326592, 'sha': '023c024f6fca3a8f89abef78e49851ddbbea9ca67c22f3cb15da013e4cfee47f', 'kernel': 54323712, 'ramdisk': 0, 'osv': '0x1a0001a2', 'hsz': 1584, 'hv': 4, 'cmdline': b''}
+AVB footer offset=201326528; footer algorithm SHA256_RSA2048; public key sha1=cdbb77177f731920bbe0a0f94f84d9038ae0617d (OPlus repo testkey); original image size=54329344; header differs from stock only at offsets 9,10 (kernel_size 54123008->54323712)
+
+Notes: original Test1 failed fastboot boot before successful OS boot; bootloader diagnostics mode followed. Test1.1 has not been flashed/booted. It is signed with non-OEM test key, so only an unlocked/orange bootloader could accept it; this is not verified on the device.

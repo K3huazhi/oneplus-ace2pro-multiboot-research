@@ -8,6 +8,8 @@
 
 > **2026-12-26 更新（Task09）**：KMI 导出符号对照结果良好——Task02 与 Task08 的 `Module.symvers` **逐字节相同**（`2c58cf40…`，10,834 行），Task03C 仅 46 行顺序不同、符号/CRC 全部一致；PGO/Full LTO+dm-thin/P2/P16 未改变导出 KMI。**但发现两个打包阻断：** 官方 `/vendor_dlkm` 有 386 个 `.ko`，Task08 out/dist 439 个，交集仅 292（官方独有 94 个含 camera/msm_drm/msm_kgsl/音频/WLAN/rmnet 等；Task08 独有 147 个旧配置模块），官方模块 vermagic 为 `…gdc4a4a133fda`，Task08 为 `…g30483bd53804-dirty`；且 Task08 `init_boot.img` 只有 2,048 B，是 `header_version=0`、kernel/ramdisk 均为 0 的最小空头，根因是 GKI ramdisk/header 参数未进入 mkbootimg。**仍不可刷机。** 详见 [Task09 报告](reports/task-09-kmi-and-boot-chain-audit.md)。
 
+> **2026-12-27 更新（Task10）**：已离线复盘 Test1 临时启动失败。原 `boot-test1.img` 仅 54,329,344 B、`os_version=0`、无 AVB footer，而官方 boot 是 201,326,592 B、`os_version=0x1a0001a2` 带 OEM AVB footer；`fastboot boot` 失败后槽位变为 b（VAB 仅有 A 可用），单刷 boot_a/init_boot_a 未恢复，最终由用户完整恢复。已离线重打的 **Test1.1** `boot-test1.1.img`（201,326,592 B，SHA256 `023c024f…`）header 与 stock 仅差 kernel_size，含 OPlus testkey AVB footer；**未真机验证，不再操作手机**。详见 [Task10 排错报告](reports/task-10-test1-boot-postmortem.md)。
+
 ## 当前结论
 
 - **有条件可行，属于源码级研究/移植课题，不是现成安装包。** 详细依据见 [Task 00 可行性研究报告](reports/task-00-feasibility.md)。

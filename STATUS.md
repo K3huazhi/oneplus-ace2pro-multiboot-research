@@ -1,9 +1,10 @@
 # 当前研究状态
 
-> 更新时间：2026-12-26（Asia/Shanghai）  
-> 当前阶段：**Task09 KMI/ABI 与启动链打包对照完成。导出 KMI 一致，但发现官方 94 个 vendor 模块缺失与 `init_boot.img` 2,048 B v0 空头两个打包阻断；继续不刷机。**  
-> 当前事实：官方 `PJA110_16.0.3.500(CN01)`，root ADB 可用；GPT 与 Task04 同几何；/data 约 2% used、/metadata 57% used；Task08 Full LTO+PGO 构建退出 0（Image 9ba13c8b…）。  
-> Task09：`Module.symvers` Task02==Task08 字节相同、Task03C 只差 46 行顺序（symbol/CRC 全同）；官方 vendor_dlkm 386 `.ko` vs Task08 out/dist 439，交集292、官方独有94、Task08独有147；官方模块 vermagic gdc4a4a133fda vs Task08 g30483bd53804-dirty；Task08 init_boot.img 2048B 为 v0 header_version0/kernel0/ramdisk0 最小空头。**不能直接刷 Task08。**
+> 更新时间：2026-12-27（Asia/Shanghai）  
+> 当前阶段：**手机由用户恢复官方系统；按要求不再操作手机。Task10 已离线查清 Test1 失败：原 boot 缺 os_version/AVB footer；已生成修正的 Test1.1 boot 镜像但未真机验证。**  
+> 事实：原 Test1 `boot-test1.img` 54,329,344 B、`os_version=0`、无 AVB footer；官方 boot 201,326,592 B、`os_version=0x1a0001a2`、OEM AVB footer；fastboot boot 失败后槽位变 b（VAB b 不可启动），只刷 boot_a/init_boot_a 未恢复，用户完整恢复。  
+> 成品：`C:\Users\K3hua\Documents\项目\OpenWsa\test1\boot-test1.1.img`，201,326,592 B，SHA256 `023c024f…`，header与stock仅kernel_size差异，AVB使用OPlus testkey RSA2048；未刷入/启动。Task09 的 vendor_dlkm 模块缺失/vermagic 与 init_boot 打包问题仍未解决。  
+> 边界：不再操作手机；不把 Test1.1 称为可启动；真机测试需另行授权与先备好官方完整恢复。
 
 ## 阶段状态
 
@@ -18,6 +19,7 @@
 | **Task 07：回滚后只读复核** | **已完成（只读）** | [Task 07 报告](reports/task-07-post-rollback-audit.md)；[证据](reports/task-07-evidence/) | 官方 16.0.3.500 已确认；内核 g6333b0dbc8ed（内部构建 hash）、config 与 Task02 GKI 仅2项差异；root 不在 ADB 会话；/data 约2% used；未重新读取GPT |
 | **Task 08：root 级复核 + Full LTO/PGO 重建** | **已完成（离线）** | [Task08 报告](reports/task-08-root-audit-and-full-lto-pgo.md)；[证据](reports/task-08-evidence/) | root uid0/ksu；重读 GPT 与 Task04 完全同几何；metadata57%/data2%；启动链哈希已更换；Full LTO+PGO 构建退出0，439ko，Image 9ba13c8b…；仍需KMI/模块/启动链/布局验证 |
 | **Task 09：KMI/ABI 与启动链打包对照** | **已完成（离线）** | [Task09 报告](reports/task-09-kmi-and-boot-chain-audit.md)；[证据](reports/task-09-evidence/) | Module.symvers 导出符号/CRC三套一致；官方386 ko vs Task08 439（缺94、多147），vermagic不一致；init_boot.img 2048B v0空头；需补厂商预置/模块与修复打包，不刷机 |
+| **Task 10：Test1 启动失败排错与 boot 重打包** | **离线排错完成；未再操作手机** | [Task10 报告](reports/task-10-test1-boot-postmortem.md)；[证据](reports/task-10-evidence/) | 原 boot-test1 缺 os_version(0)/AVB footer；官方为0x1a0001a2+OEM footer；VAB fastboot boot 后切b，单刷2分区未恢复；重打 Test1.1 `023c024f…`（201MiB，OPlus testkey AVB），未真机验证 |
 | **Task 05：源码排查与真实 GPT 布局改造** | **已完成（离线）** | [Task 05 报告](reports/task-05-source-and-layout.md)；[证据与算术](reports/task-05-evidence/) | 公开 OnePlusOSS 仍无 Android17 分支；精确复核参考布局限制；F2FS-tools 1.16 主机离线缩容 1 GiB→768/704/512 MiB 均 rc0/哈希一致；破坏性重建可数值容纳 440 GiB pool，保留现有数据尾部缩容最多约 135 GiB pool；**均不可直接部署** |
 | 官方 ColorOS16 / f736 源码对应确认 | **强对应，待重建验证** | [task-07 report](reports/task-07-post-rollback-audit.md) | 版本显示 16.0.3.500、提交消息明确对应 f736/de571；实际内部构建 hash g6333b0dbc8ed 不可直接与公开同步 hash 比较；官方 GKI 配置与 Task02 仅2差异 |
 | **离线 Full LTO 里程碑重建** | **下一步（未开始）** | 无 | 基于 f736/30483/de571 + Task03C 补丁，默认 Full LTO；需核对 PGO 配置差异、KMI/模块/启动链，不写机 |
@@ -123,10 +125,9 @@ CONFIG_MODVERSIONS=y
 - **方向 B（保留数据尾部缩容）**：主机上用自建 f2fs-tools v1.16.0（commit `06c027ab…`）对 1 GiB 普通文件+loop 的 F2FS（400 MiB随机payload）做 `resize.f2fs -s -t`：缩到768/704/512 MiB 三轮 `resize_exit=0`、`fsck_exit=0`、重挂后 marker+payload SHA-256 一致（512 MiB约92% used，仅边界观察）。fsck 有 `Invalid CP CRC offset: 0` / `fixing SIT types` 告警，非零告警清零。真机未运行 resize/fsck；测试未覆盖实际224 GiB、FBE/inlinecrypt、掉电/碎片等。
 - **保留数据容量上限**：保留userdata 320 GiB（已用约223.63 GiB→约69.88%）时，经1 MiB对齐+1 GiB thin_meta+64 MiB metadata2+1 GiB reserve后，最大 pool **134.8672 GiB**（无本地backup）；保留384 GiB仅70.8672 GiB；不能同时保留现有数据并照搬440 GiB pool。且保留的stock `/data` 不在thin池，非参考共享空闲空间模型，需新架构/安装器设计。
 
-## 下一步（建议）
+## 下一步（建议，纯离线；用户已要求手机不再操作）
 
-1. **继续暂停刷机**；Task08/09 产物不作为可刷镜像。
-2. **Task10 离线修复厂商构建输入**：取得/核对 `vendor/oplus/kernel/prebuilt/vendorsetup.sh` 或等价的 EXT_MODULES/预置 ramdisk 配置；确认与官方模块 vermagic `gdc4a4a133fda` 对应的 device kernel source 是否公开（当前公开 device 分支最新 `30483bd53804` 仍对应 16.0.2.400）。需要补齐 `vendor/qcom/opensource` 的 camera/display/graphics/video/audio/wlan/rmnet 等模块构建。
-3. **修复 init_boot 打包**：使 `GKI_RAMDISK_PREBUILT_BINARY`/header_version4 参数生效，得到带真实 ramdisk 的 v4 init_boot；重新核对 boot/vendor_boot/AVB/签名。
-4. **重构建对照**：目标官方386个 `.ko`全覆盖或证明等价，解释147个旧配置模块；比较 vermagic/模块清单/vendor_dlkm.img；再做 KMI/真机启动/加密/恢复演练。
-5. **布局/恢复**：GPT 已确认不变，/data 已清空；可继续离线起草方向A布局/安装器/恢复流程，但仍需独立复核与用户明确刷机授权。
+1. **不操作手机、不再使用 `fastboot boot`**。Test1.1 `boot-test1.1.img`（SHA256 `023c024f…`）仅作为格式修正候选；尚未真机验证，且用的是 OPlus repo testkey（非 OEM key），只可能在 unlocked/orange 状态被接受。
+2. **继续修模块/构建输入**：获取 `vendorsetup.sh`/匹配的 device 源码，补齐官方 386 个 `.ko` 中的缺失 94 个并解释多出的 147 个；修复 init_boot 的预置 ramdisk/header 打包（v4，而不是 2048B v0 空头）。
+3. **离线验证 Test1.1 / Task08 内核**：先做 KMI/模块 CRC 导入对照，或 QEMU/主机隔离验证；在得到完整官方恢复路径和用户明确授权前不做真机测试。
+4. **VAB 教训**：b 槽不是真实回退系统；任何真机测试前必须保证 active a 且完整官方包/救砖工具可用，不能只依赖两个分区回滚。
