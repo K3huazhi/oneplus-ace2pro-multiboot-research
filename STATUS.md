@@ -1,10 +1,10 @@
 # 当前研究状态
 
 > 更新时间：2026-12-27（Asia/Shanghai）  
-> 当前阶段：**手机由用户恢复官方系统；按要求不再操作手机。Task10 已离线查清 Test1 失败：原 boot 缺 os_version/AVB footer；已生成修正的 Test1.1 boot 镜像但未真机验证。**  
-> 事实：原 Test1 `boot-test1.img` 54,329,344 B、`os_version=0`、无 AVB footer；官方 boot 201,326,592 B、`os_version=0x1a0001a2`、OEM AVB footer；fastboot boot 失败后槽位变 b（VAB b 不可启动），只刷 boot_a/init_boot_a 未恢复，用户完整恢复。  
-> 成品：`C:\Users\K3hua\Documents\项目\OpenWsa\test1\boot-test1.1.img`，201,326,592 B，SHA256 `023c024f…`，header与stock仅kernel_size差异，AVB使用OPlus testkey RSA2048；未刷入/启动。Task09 的 vendor_dlkm 模块缺失/vermagic 与 init_boot 打包问题仍未解决。  
-> 边界：不再操作手机；不把 Test1.1 称为可启动；真机测试需另行授权与先备好官方完整恢复。
+> 当前阶段：**纯离线推进；手机由用户恢复后不再操作。Task11 已完成官方 vendor 模块导入 CRC 对照，结果与 Task08 内核 KMI 完全匹配。**  
+> 最新结果：官方 386 个 stock vendor `.ko` 共 23,993 条导入；22,997 条内核导出 CRC 与 Task08 `Module.symvers` 全部一致（0 mismatch），996 条（568符号）为 stock vendor 模块间导入且均有提供者，0 条无法解析。  
+> 最小 Test1.1 路线：仅用 `boot-test1.1.img`（201,326,592 B，SHA256 `023c024f…`，OPlus testkey AVB）替换 boot，保留 stock vendor_dlkm/system_dlkm/init_boot/vendor_boot/dtbo/vbmeta；**未真机验证，不代表可启动**。Task09 的完整 vendor_dlkm 重建仍缺94模块/device源码。  
+> 边界：不再操作手机；不再使用 `fastboot boot`；任何真机实验需用户重新授权并先备好官方完整恢复。
 
 ## 阶段状态
 
@@ -20,6 +20,7 @@
 | **Task 08：root 级复核 + Full LTO/PGO 重建** | **已完成（离线）** | [Task08 报告](reports/task-08-root-audit-and-full-lto-pgo.md)；[证据](reports/task-08-evidence/) | root uid0/ksu；重读 GPT 与 Task04 完全同几何；metadata57%/data2%；启动链哈希已更换；Full LTO+PGO 构建退出0，439ko，Image 9ba13c8b…；仍需KMI/模块/启动链/布局验证 |
 | **Task 09：KMI/ABI 与启动链打包对照** | **已完成（离线）** | [Task09 报告](reports/task-09-kmi-and-boot-chain-audit.md)；[证据](reports/task-09-evidence/) | Module.symvers 导出符号/CRC三套一致；官方386 ko vs Task08 439（缺94、多147），vermagic不一致；init_boot.img 2048B v0空头；需补厂商预置/模块与修复打包，不刷机 |
 | **Task 10：Test1 启动失败排错与 boot 重打包** | **离线排错完成；未再操作手机** | [Task10 报告](reports/task-10-test1-boot-postmortem.md)；[证据](reports/task-10-evidence/) | 原 boot-test1 缺 os_version(0)/AVB footer；官方为0x1a0001a2+OEM footer；VAB fastboot boot 后切b，单刷2分区未恢复；重打 Test1.1 `023c024f…`（201MiB，OPlus testkey AVB），未真机验证 |
+| **Task 11：官方模块导入 CRC 对照** | **已完成（纯离线）** | [Task11 报告](reports/task-11-official-module-kmi-check.md)；[证据](reports/task-11-evidence/) | 提取官方386 stock .ko；23993条导入中22997内核导出CRC全匹配、0 mismatch；996条/568符号由stock vendor模块间提供；0无法解析；保留stock vendor_dlkm的最小Test1.1路线KMI兼容 |
 | **Task 05：源码排查与真实 GPT 布局改造** | **已完成（离线）** | [Task 05 报告](reports/task-05-source-and-layout.md)；[证据与算术](reports/task-05-evidence/) | 公开 OnePlusOSS 仍无 Android17 分支；精确复核参考布局限制；F2FS-tools 1.16 主机离线缩容 1 GiB→768/704/512 MiB 均 rc0/哈希一致；破坏性重建可数值容纳 440 GiB pool，保留现有数据尾部缩容最多约 135 GiB pool；**均不可直接部署** |
 | 官方 ColorOS16 / f736 源码对应确认 | **强对应，待重建验证** | [task-07 report](reports/task-07-post-rollback-audit.md) | 版本显示 16.0.3.500、提交消息明确对应 f736/de571；实际内部构建 hash g6333b0dbc8ed 不可直接与公开同步 hash 比较；官方 GKI 配置与 Task02 仅2差异 |
 | **离线 Full LTO 里程碑重建** | **下一步（未开始）** | 无 | 基于 f736/30483/de571 + Task03C 补丁，默认 Full LTO；需核对 PGO 配置差异、KMI/模块/启动链，不写机 |

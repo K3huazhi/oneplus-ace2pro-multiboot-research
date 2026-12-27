@@ -176,3 +176,13 @@ Task 03 及之后**未开始**。下一阶段若获准，应基于 [基线 .conf
 - **根因证据**：原 Test1 boot size54,329,344 B，header v4 kernel_size54,323,712、ramdisk0、**os_version=0**、无AVB footer；官方 stock boot size201,326,592 B，kernel_size54,123,008、os_version**0x1a0001a2**，AVB footer offset201,326,528 SHA256_RSA4096 OEM key sha1 `30e0d4…`，original image size54,128,640。官方 vbmeta chain boot期望OEM key；VAB仅A有效（用户说明），fastboot boot 失败导致 b/a状态问题，离线不能进一步定因。
 - **修复打包**：官方 `oplus_build_repack_bootimg.sh` 可以从stock解包参数（`--os_version 13.0.0 --os_patch_level 2026-02`）并加testkey AVB；但其 `--cmdline ''` 被shell当字面产生 `0x27 0x27`。最终采用对原Task08 boot仅补 os_version=0x1a0001a2，再以 OPlus 仓库 testkey_rsa2048（SHA256_RSA2048，公钥sha1 `cdbb77…`）和 partition_size=201326592 添加hash footer。成品 `OpenWsa\test1\boot-test1.1.img`：201,326,592 B，SHA256 `023c024f6fca3a8f89abef78e49851ddbbea9ca67c22f3cb15da013e4cfee47f`；header与stock仅kernel_size offset9/10不同；cmdline空。**未真机验证，不能称可启动；非OEM testkey只可能在已解锁orange下被接受。**
 - 用户要求“手机你别管了，我恢复了，你排错下一步”；本轮起不再操作手机。报告 `reports/task-10-test1-boot-postmortem.md`、证据 `reports/task-10-evidence/`；README/STATUS/PROGRESS 更新并推送。
+
+## 2026-12-27 — Task 11 官方 vendor 模块导入 CRC 对照（纯离线）
+
+- 从官方 `C16.0.3.500\images\vendor_dlkm.img`（171,933,696 B，ext4）用 debugfs 离线提取全部 **386 个 stock `.ko`** 到 WSL `/home/builder/stock-vendor-dlkm-extract`；未访问手机。
+- 新脚本 `scripts/task-11-kmi-compare2.py` 解析 ELF64 `__versions` 的 23,993 条导入记录、`.symtab` 中的 `__ksymtab_*` 导出和 `.modinfo`。对照 Task08 Full LTO+PGO `Module.symvers`（10,834 导出）：
+  - **22,997 条**内核导出符号导入 CRC 全匹配，**0 个 mismatch**；
+  - **996 条（568 个唯一符号）**由 stock vendor 模块自身互相导出（如 `gpr_*`、`wlfw_*`、`mmrm_*`），不是内核 KMI 缺口，且 0 条既不在 Task08 symvers 也不在 stock vendor 导出中；
+  - 同名 292 个模块中 282 个 `__versions` 节字节完全相同；8 个 OPlus 模块（oplus_chg_v2/data_module/game_first/network_linkpower/networks_tuning/qr_scan/score/vnet）导入集合因构建配置有差异但共有符号 CRC mismatch=0；`.modinfo` 除 vermagic/scmversion/intree 外仅 3 处差异（srcversion 与 depends：oplus_chg、oplus_network_linkpower_module 缺 qmi_helpers、oplus_networks_tuning 缺 oplus_data_module）。
+- **结论**：只要保留官方 stock `vendor_dlkm`，仅替换 boot 内核的 Test1.1 路线在导入符号 CRC/KMI 层面与官方386模块兼容（22,997/22,997）。这并不证明启动/FBE/实际加载成功；Task09 的完整自建 vendor_dlkm 仍受94模块缺失/device源码/vermagic问题阻塞。最小 Test1.1 测试组合应为 `boot-test1.1.img` + stock vendor_dlkm、system_dlkm、init_boot、vendor_boot、dtbo、vbmeta（不刷 Task08 自建 vendor_dlkm/init_boot）；仍需用户重新授权与官方完整恢复前提，当前不操作手机。
+- 证据 `reports/task-11-evidence/task-11-official-module-kmi.txt`、`kmi-summary.txt`；报告 `reports/task-11-official-module-kmi-check.md`；更新 README/STATUS/PROGRESS 并推送。全程离线。

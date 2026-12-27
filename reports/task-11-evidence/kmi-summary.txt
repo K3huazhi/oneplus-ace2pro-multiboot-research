@@ -1,0 +1,11 @@
+stock_modules=386 task08_modules=439 common=292
+task08_module_symvers_exports=10834
+imports_from_Task08_vmlinux_exports_matched=22997
+imports_from_Task08_vmlinux_exports_crc_mismatch=0
+imports_resolved_by_stock_vendor_module_exports=996 (distinct_symbols=568)
+imports_NOT_found_in_Task08_symvers_nor_stock_vendor_exports=0 (distinct_symbols=0)
+## __versions differences among common basenames: 8
+## .modinfo differences excluding vermagic/scmversion/intree: 3
+MODINFO oplus_chg.ko {'srcversion': (['DD9EE17C0DDDDD6890E3EDA'], ['63C0D746E2207DFCF0DCA01'])}
+MODINFO oplus_network_linkpower_module.ko {'depends': (['qmi_helpers'], ['']), 'srcversion': (['14543548415B24F30F0D76B'], ['E4AB001E5E0A0FA81AE5BD2'])}
+MODINFO oplus_networks_tuning.ko {'depends': (['oplus_data_module'], [''])}

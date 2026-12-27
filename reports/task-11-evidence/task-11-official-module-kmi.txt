@@ -1,0 +1,39 @@
+# Task11 follow-up KMI/imported CRC classification
+stock_modules=386 task08_modules=439 common=292
+task08_module_symvers_exports=10834
+stock_module_exported_symbols=3004 from 3004 stock modules
+parse_errors=0
+
+imports_from_Task08_vmlinux_exports_matched=22997
+imports_from_Task08_vmlinux_exports_crc_mismatch=0
+imports_resolved_by_stock_vendor_module_exports=996 (distinct_symbols=568)
+imports_NOT_found_in_Task08_symvers_nor_stock_vendor_exports=0 (distinct_symbols=0)
+
+
+## __versions differences among common basenames: 8
+MODULE oplus_chg_v2.ko: stock_imports=354 task08_imports=353 stock_only=1 task08_only=0 crc_mismatch=0
+  stock_only=kobject_uevent_env
+MODULE oplus_data_module.ko: stock_imports=98 task08_imports=78 stock_only=22 task08_only=2 crc_mismatch=0
+  stock_only=__msecs_to_jiffies,_raw_read_lock_bh,_raw_read_unlock_bh,bcmp,cancel_delayed_work,delayed_work_timer_fn,flush_delayed_work,glob_match,hex2bin,in6_pton,kstrtoint,kstrtoll,queue_delayed_work_on,skb_copy_bits,snprintf,strcpy,strscpy,strsep,strstr,system_wq,xt_register_match,xt_unregister_match
+  task08_only=_raw_spin_lock,_raw_spin_unlock
+MODULE oplus_game_first.ko: stock_imports=20 task08_imports=19 stock_only=2 task08_only=1 crc_mismatch=0
+  stock_only=_raw_spin_lock_bh,_raw_spin_unlock_bh
+  task08_only=strnstr
+MODULE oplus_network_linkpower_module.ko: stock_imports=80 task08_imports=20 stock_only=60 task08_only=0 crc_mismatch=0
+  stock_only=__cfi_slowpath_diag,__inet6_lookup_established,__inet_lookup_established,__kmalloc,__list_add_valid,__list_del_entry_valid,__mutex_init,__platform_driver_register,arm64_const_caps_ready,bcmp,cpu_hwcap_keys,del_timer,init_task,init_timer_key,ipv6_skip_exthdr,jiffies,kfree,kmalloc_caches,kmalloc_order_trace,kmem_cache_alloc_trace,kmem_cache_free,lock_sock_nested,memset,mod_timer,module_put,mutex_lock,mutex_unlock,of_get_property,of_root,platform_device_add
+MODULE oplus_networks_tuning.ko: stock_imports=43 task08_imports=2 stock_only=41 task08_only=0 crc_mismatch=0
+  stock_only=__cfi_slowpath_diag,__kmalloc,__stack_chk_fail,__warn_printk,_printk,_raw_spin_lock_bh,_raw_spin_lock_irqsave,_raw_spin_unlock_bh,_raw_spin_unlock_irqrestore,arm64_const_caps_ready,cpu_hwcap_keys,hrtimer_init,hrtimer_start_range_ns,init_net,jiffies,kfree,kmalloc_caches,kmem_cache_alloc_trace,module_put,net_ratelimit,netlink__proto__message_header__descriptor,netlink__proto__response_message__descriptor,netlink__proto__response_message__get_packed_size,netlink__proto__response_message__pack,netlink__proto__response_tcp_bbr_data__descriptor,netlink__proto__response_tcp_bbr_item__init,netlink__proto__response_tcp_syn_info__descriptor,nf_register_net_hooks,nf_unregister_net_hooks,prandom_u32
+MODULE oplus_qr_scan.ko: stock_imports=22 task08_imports=17 stock_only=6 task08_only=1 crc_mismatch=0
+  stock_only=__kmalloc,_raw_spin_lock_bh,_raw_spin_unlock_bh,kfree,memset,skb_copy_bits
+  task08_only=__pskb_pull_tail
+MODULE oplus_score.ko: stock_imports=38 task08_imports=27 stock_only=12 task08_only=1 crc_mismatch=0
+  stock_only=__udp4_lib_lookup,__udp6_lib_lookup,dst_release,in_aton,ip_route_output_flow,jiffies_to_msecs,kfree,kmalloc_caches,kmem_cache_alloc_trace,ktime_get,strcmp,udp_table
+  task08_only=net_ratelimit
+MODULE oplus_vnet.ko: stock_imports=41 task08_imports=36 stock_only=7 task08_only=2 crc_mismatch=0
+  stock_only=__ipv6_addr_type,_raw_read_lock_bh,_raw_read_unlock_bh,_raw_spin_lock_bh,_raw_spin_unlock_bh,nla_memcpy,skb_copy
+  task08_only=_raw_spin_lock,_raw_spin_unlock
+
+## .modinfo differences excluding vermagic/scmversion/intree: 3
+MODINFO oplus_chg.ko {'srcversion': (['DD9EE17C0DDDDD6890E3EDA'], ['63C0D746E2207DFCF0DCA01'])}
+MODINFO oplus_network_linkpower_module.ko {'depends': (['qmi_helpers'], ['']), 'srcversion': (['14543548415B24F30F0D76B'], ['E4AB001E5E0A0FA81AE5BD2'])}
+MODINFO oplus_networks_tuning.ko {'depends': (['oplus_data_module'], [''])}

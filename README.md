@@ -10,6 +10,8 @@
 
 > **2026-12-27 更新（Task10）**：已离线复盘 Test1 临时启动失败。原 `boot-test1.img` 仅 54,329,344 B、`os_version=0`、无 AVB footer，而官方 boot 是 201,326,592 B、`os_version=0x1a0001a2` 带 OEM AVB footer；`fastboot boot` 失败后槽位变为 b（VAB 仅有 A 可用），单刷 boot_a/init_boot_a 未恢复，最终由用户完整恢复。已离线重打的 **Test1.1** `boot-test1.1.img`（201,326,592 B，SHA256 `023c024f…`）header 与 stock 仅差 kernel_size，含 OPlus testkey AVB footer；**未真机验证，不再操作手机**。详见 [Task10 排错报告](reports/task-10-test1-boot-postmortem.md)。
 
+> **2026-12-27 更新（Task11）**：离线从官方 `vendor_dlkm.img` 提取全部 386 个 stock `.ko`，解析 23,993 条导入 CRC。**22,997 条内核导出符号与 Task08 `Module.symvers` CRC 全部一致（0 不匹配）**；其余 996 条（568 符号）全部由 stock vendor 模块自身互相提供，0 条无法解析。→ 保留官方 stock `vendor_dlkm`、仅替换内核 boot 的 Test1.1 路线在导入 CRC/KMI 层面兼容；但 boot 格式/AVB/testkey、VAB 恢复、FBE 运行仍未真机验证。详见 [Task11 报告](reports/task-11-official-module-kmi-check.md)。
+
 ## 当前结论
 
 - **有条件可行，属于源码级研究/移植课题，不是现成安装包。** 详细依据见 [Task 00 可行性研究报告](reports/task-00-feasibility.md)。
